@@ -12,61 +12,46 @@
     <meta property="og:title" content="@yield('title', $metaTitle ?? setting('site_name', 'الکترومهتاب'))">
     <meta property="og:description" content="{{ strip_tags($metaDescription ?? setting('site_description', '')) }}">
     <meta property="og:url" content="{{ $canonical ?? url()->current() }}">
+    <link rel="icon" href="{{ media_url('2025/01/لوگو-الکترومهتاب.webp') }}" type="image/webp">
+    <link rel="apple-touch-icon" href="{{ media_url('2025/01/لوگو-الکترومهتاب.webp') }}">
     @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-screen flex-col bg-slate-50 font-sans text-slate-800">
-    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
-        <div class="bg-slate-900 text-slate-300">
-            <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 text-xs sm:text-sm">
-                <a href="tel:{{ setting('mobile', setting('phone', '')) }}" class="flex items-center gap-1.5 font-medium text-white transition hover:text-brand-300">
-                    <span class="inline-block h-2 w-2 rounded-full bg-emerald-400"></span>
-                    تماس با فروش: {{ setting('mobile', setting('phone', '')) }}
+<body class="flex min-h-screen flex-col bg-[#f0f5fa] font-sans text-slate-800">
+    <header class="sticky top-0 z-40 shadow-sm">
+        <div class="bg-brand-700 text-white">
+            <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
+                <a href="{{ route('home') }}" class="flex shrink-0 items-center" aria-label="{{ setting('site_name', 'الکترومهتاب') }}">
+                    <img src="{{ media_url('2025/01/لوگو-الکترومهتاب.webp') }}" alt="{{ setting('site_name', 'الکترومهتاب') }}" class="h-9 w-auto mix-blend-lighten sm:h-10">
                 </a>
-                <div class="flex items-center gap-4">
-                    <span class="hidden sm:inline">{{ setting('address', '') }}</span>
-                    <a href="mailto:{{ setting('email', '') }}" class="hidden md:inline transition hover:text-white">{{ setting('email', '') }}</a>
+                <div class="flex items-center gap-1 sm:gap-2">
+                    <a href="{{ route('content', 'درباره-ما') }}" class="hidden rounded-md px-3 py-2 text-sm text-white/90 transition hover:bg-white/10 hover:text-accent-400 sm:inline-flex">درباره ما</a>
+                    <a href="{{ route('content', 'تماس-با-ما') }}" class="hidden rounded-md px-3 py-2 text-sm text-white/90 transition hover:bg-white/10 hover:text-accent-400 sm:inline-flex">تماس با ما</a>
+                    <a href="tel:{{ setting('mobile', setting('phone', '')) }}" class="inline-flex items-center rounded-md bg-accent-500 px-3 py-2 text-xs font-bold text-brand-900 transition hover:bg-accent-400 sm:px-4 sm:text-sm" dir="ltr">{{ setting('mobile', setting('phone', '')) }}</a>
+                    <a href="{{ route('catalog.index') }}" class="rounded-md border border-white/20 px-3 py-2 text-xs font-medium text-white transition hover:border-accent-400 hover:text-accent-400 sm:text-sm">فروشگاه</a>
                 </div>
             </div>
         </div>
 
-        <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
-            <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2">
-                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-md">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6"><path d="M13.5 2L4.5 13.5h6L9 22l9.5-11.5h-6L13.5 2z"/></svg>
-                </span>
-                <span class="flex flex-col">
-                    <span class="text-lg font-bold leading-tight text-slate-900">{{ setting('site_name', 'الکترومهتاب') }}</span>
-                    <span class="text-[11px] text-slate-500">تجهیزات برق صنعتی و ساختمانی</span>
-                </span>
-            </a>
-
-            <form action="{{ route('search') }}" method="GET" class="mx-auto hidden w-full max-w-md items-center md:flex">
-                <input type="search" name="q" value="{{ request('q') }}" placeholder="جستجوی محصول..." class="h-10 w-full rounded-r-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none transition focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-100">
-                <button type="submit" class="h-10 rounded-l-xl bg-brand-700 px-4 text-sm font-medium text-white transition hover:bg-brand-800">جستجو</button>
-            </form>
-
-            <div class="mr-auto flex items-center gap-2 lg:mr-0">
-                <a href="tel:{{ setting('mobile', setting('phone', '')) }}" class="hidden items-center gap-2 rounded-xl bg-accent-500 px-4 py-2.5 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-accent-400 sm:flex">
-                    تماس و ثبت سفارش
-                </a>
-                <a href="{{ route('catalog.index') }}" class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:border-brand-300 hover:text-brand-700">فروشگاه</a>
+        <div class="bg-accent-500 text-brand-900">
+            <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2">
+                <nav class="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-sm hide-scrollbar lg:flex-wrap lg:overflow-visible">
+                    <a href="{{ route('home') }}" class="shrink-0 rounded-md px-3 py-1.5 font-bold transition hover:bg-brand-900/10">خانه</a>
+                    @foreach ($navCategories ?? [] as $navCategory)
+                        <a href="{{ route('content', $navCategory->slug) }}" class="shrink-0 rounded-md px-3 py-1.5 font-medium text-brand-900/80 transition hover:bg-brand-900/10 hover:text-brand-900">{{ $navCategory->title }}</a>
+                    @endforeach
+                    @if ($navPostCategory ?? null)
+                        <a href="{{ route('content', $navPostCategory->slug) }}" class="shrink-0 rounded-md px-3 py-1.5 font-bold transition hover:bg-brand-900/10">وبلاگ</a>
+                    @endif
+                    <a href="{{ route('content', 'درباره-ما') }}" class="shrink-0 rounded-md px-3 py-1.5 font-medium text-brand-900/80 transition hover:bg-brand-900/10 hover:text-brand-900 sm:hidden">درباره ما</a>
+                    <a href="{{ route('content', 'تماس-با-ما') }}" class="shrink-0 rounded-md px-3 py-1.5 font-medium text-brand-900/80 transition hover:bg-brand-900/10 hover:text-brand-900 sm:hidden">تماس با ما</a>
+                </nav>
+                <form action="{{ route('search') }}" method="GET" class="hidden w-48 shrink-0 items-center md:flex lg:w-56">
+                    <input type="search" name="q" value="{{ request('q') }}" placeholder="جستجوی محصول..." class="h-9 w-full rounded-r-lg border border-transparent bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:ring-2 focus:ring-brand-900/20">
+                    <button type="submit" class="h-9 rounded-l-lg bg-brand-900 px-3 text-sm font-medium text-white transition hover:bg-brand-800">جستجو</button>
+                </form>
             </div>
         </div>
-
-        <nav class="border-t border-slate-100 bg-white">
-            <div class="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-2 text-sm hide-scrollbar lg:flex-wrap lg:overflow-visible">
-                <a href="{{ route('home') }}" class="shrink-0 rounded-lg px-3 py-1.5 font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700">خانه</a>
-                @foreach ($navCategories ?? [] as $navCategory)
-                    <a href="{{ route('content', $navCategory->slug) }}" class="shrink-0 rounded-lg px-3 py-1.5 text-slate-600 transition hover:bg-brand-50 hover:text-brand-700">{{ $navCategory->title }}</a>
-                @endforeach
-                @if ($navPostCategory ?? null)
-                    <a href="{{ route('content', $navPostCategory->slug) }}" class="shrink-0 rounded-lg px-3 py-1.5 font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700">وبلاگ</a>
-                @endif
-                <a href="{{ route('content', 'درباره-ما') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-slate-600 transition hover:bg-brand-50 hover:text-brand-700">درباره ما</a>
-                <a href="{{ route('content', 'تماس-با-ما') }}" class="shrink-0 rounded-lg px-3 py-1.5 text-slate-600 transition hover:bg-brand-50 hover:text-brand-700">تماس با ما</a>
-            </div>
-        </nav>
     </header>
 
     @if (auth()->check())
@@ -92,14 +77,11 @@
         @yield('content')
     </main>
 
-    <footer class="mt-16 bg-slate-900 text-slate-300">
+    <footer class="mt-16 bg-brand-700 text-slate-300">
         <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-4">
             <div class="md:col-span-2">
                 <div class="mb-3 flex items-center gap-2">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5"><path d="M13.5 2L4.5 13.5h6L9 22l9.5-11.5h-6L13.5 2z"/></svg>
-                    </span>
-                    <span class="text-lg font-bold text-white">{{ setting('site_name', 'الکترومهتاب') }}</span>
+                    <img src="{{ media_url('2025/01/لوگو-الکترومهتاب.webp') }}" alt="{{ setting('site_name', 'الکترومهتاب') }}" class="h-9 w-auto mix-blend-lighten">
                 </div>
                 <p class="max-w-xl text-sm leading-7 text-slate-400">{{ setting('site_description', '') }} — تأمین و فروش انواع لوله، گلند، کابلشو، سرسیم و تجهیزات برق صنعتی با کیفیت و ارسال سریع.</p>
                 <a href="tel:{{ setting('mobile', setting('phone', '')) }}" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-accent-500 px-4 py-2 text-sm font-bold text-slate-900 transition hover:bg-accent-400">

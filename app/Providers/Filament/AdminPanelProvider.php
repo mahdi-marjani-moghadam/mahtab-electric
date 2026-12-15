@@ -31,7 +31,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(fn (): string => Setting::get('site_name', 'الکترومهتاب') ?: 'الکترومهتاب')
             ->login()
             ->colors([
-                'primary' => Color::Sky,
+                'primary' => Color::Amber,
             ])
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([

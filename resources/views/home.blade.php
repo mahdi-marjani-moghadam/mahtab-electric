@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="relative overflow-hidden bg-slate-900 text-white">
-        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(6,182,212,0.28),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(245,158,11,0.16),transparent_50%)]"></div>
+    <section class="relative overflow-hidden bg-brand-950 text-white">
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(248,185,0,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(59,77,115,0.32),transparent_50%)]"></div>
         <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 lg:grid-cols-2 lg:py-24">
             <div>
-                <span class="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium text-brand-200">
+                <span class="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium text-accent-400">
                     <span class="h-1.5 w-1.5 rounded-full bg-accent-400"></span>
                     فروشگاه تخصصی تجهیزات برق صنعتی و ساختمانی
                 </span>
@@ -138,7 +138,7 @@
     @endif
 
     <section class="mx-auto max-w-7xl px-4 py-14">
-        <div class="flex flex-col items-center justify-between gap-6 rounded-3xl bg-gradient-to-l from-brand-800 to-slate-900 px-6 py-10 text-center text-white sm:px-10 md:flex-row md:text-right">
+        <div class="flex flex-col items-center justify-between gap-6 rounded-3xl bg-gradient-to-l from-brand-700 to-brand-950 px-6 py-10 text-center text-white sm:px-10 md:flex-row md:text-right">
             <div>
                 <h2 class="text-2xl font-bold">نیاز به مشاوره یا استعلام قیمت دارید؟</h2>
                 <p class="mt-2 text-sm leading-7 text-brand-100">کارشناسان ما در انتخاب تجهیزات مناسب پروژه شما را راهنمایی می‌کنند.</p>
