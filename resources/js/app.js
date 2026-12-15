@@ -97,3 +97,25 @@ document.querySelectorAll('[data-mobile-menu-toggle]').forEach((toggle) => {
         }
     });
 });
+
+document.querySelectorAll('[data-product-gallery]').forEach((gallery) => {
+    const mainImage = gallery.querySelector('[data-gallery-main]');
+    const thumbs = [...gallery.querySelectorAll('[data-gallery-thumb]')];
+
+    if (!mainImage || thumbs.length === 0) {
+        return;
+    }
+
+    thumbs.forEach((thumb) => {
+        thumb.addEventListener('click', () => {
+            mainImage.src = thumb.dataset.src ?? mainImage.src;
+            mainImage.alt = thumb.dataset.alt ?? '';
+
+            thumbs.forEach((item) => {
+                const active = item === thumb;
+                item.classList.toggle('is-active', active);
+                item.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+        });
+    });
+});

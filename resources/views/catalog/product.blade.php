@@ -15,22 +15,31 @@
         </nav>
 
         <div class="grid gap-8 lg:grid-cols-2">
-            <div class="rounded-3xl border border-slate-200 bg-white p-4">
+            @php
+                $galleryImages = collect();
+                if ($product->image) {
+                    $galleryImages->push(['path' => $product->image, 'alt' => $product->image_alt ?: $product->title]);
+                }
+                foreach ($product->images as $image) {
+                    $galleryImages->push(['path' => $image->path, 'alt' => $image->alt ?: $product->title]);
+                }
+            @endphp
+            <div class="rounded-3xl border border-slate-200 bg-white p-4" data-product-gallery>
                 <div class="overflow-hidden rounded-2xl bg-slate-100">
-                    @if ($product->image)
-                        <img src="{{ media_url($product->image) }}" alt="{{ $product->image_alt ?: $product->title }}" class="aspect-square h-auto w-full object-cover">
+                    @if ($galleryImages->isNotEmpty())
+                        <img src="{{ media_url($galleryImages->first()['path']) }}" alt="{{ $galleryImages->first()['alt'] }}" class="aspect-square h-auto w-full object-cover" data-gallery-main>
                     @else
                         <div class="flex aspect-square w-full items-center justify-center text-slate-300">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-24 w-24"><path d="M13.5 2L4.5 13.5h6L9 22l9.5-11.5h-6L13.5 2z"/></svg>
                         </div>
                     @endif
                 </div>
-                @if ($product->images->isNotEmpty())
+                @if ($galleryImages->count() > 1)
                     <div class="mt-4 grid grid-cols-4 gap-3">
-                        @foreach ($product->images as $image)
-                            <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                                <img src="{{ media_url($image->path) }}" alt="{{ $image->alt ?: $product->title }}" class="aspect-square w-full object-cover">
-                            </div>
+                        @foreach ($galleryImages as $index => $image)
+                            <button type="button" class="gallery-thumb {{ $loop->first ? 'is-active' : '' }}" data-gallery-thumb data-src="{{ media_url($image['path']) }}" data-alt="{{ $image['alt'] }}" aria-label="نمایش تصویر {{ $index + 1 }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
+                                <img src="{{ media_url($image['path']) }}" alt="{{ $image['alt'] }}" class="aspect-square w-full object-cover">
+                            </button>
                         @endforeach
                     </div>
                 @endif
