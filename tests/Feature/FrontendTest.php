@@ -47,15 +47,15 @@ class FrontendTest extends TestCase
 
         $this->get('/shop/')->assertOk()->assertSee('گلند فلزی');
         $this->get('/'.rawurlencode($category->slug).'/')->assertOk()->assertSee('گلند فلزی');
-        $this->get('/'.rawurlencode($product->slug).'/')->assertOk()->assertSee('گلند فلزی')->assertSee('تهران باکس');
+        $this->get('/'.rawurlencode($product->slug).'/')->assertOk()->assertSee('گلند فلزی')->assertSee('تهران باکس')->assertSee(brand_url($brand->slug), false);
         $this->get('/'.rawurlencode('برند').'/'.$brand->slug.'/')->assertOk()->assertSee('گلند فلزی');
         $this->get('/'.rawurlencode($post->slug).'/')->assertOk()->assertSee('راهنمای خرید گلند');
         $this->get('/'.rawurlencode($postCategory->slug).'/')->assertOk()->assertSee('راهنمای خرید گلند');
         $this->get('/'.rawurlencode('درباره-ما').'/')->assertOk()->assertSee('درباره ما');
-        $this->get('/search?q='.rawurlencode('گلند'))->assertOk()->assertSee('گلند فلزی');
+        $this->get('/search/?q='.rawurlencode('گلند'))->assertOk()->assertSee('گلند فلزی');
         $this->get('/sitemap.xml')->assertOk()->assertSee(rawurlencode($product->slug), false);
         $this->get('/robots.txt')->assertOk();
-        $this->get('/not-a-real-page')->assertNotFound();
+        $this->get('/not-a-real-page/')->assertNotFound();
     }
 
     public function test_logged_in_admin_sees_edit_buttons_on_frontend_pages(): void
@@ -77,15 +77,40 @@ class FrontendTest extends TestCase
             ->assertSee('ویرایش صفحه اصلی')
             ->assertSee(route('filament.admin.resources.pages.edit', ['record' => $home]), false);
 
-        $this->get('/'.rawurlencode($product->slug))
+        $this->get('/'.rawurlencode($product->slug).'/')
             ->assertOk()
             ->assertSee('ویرایش محصول')
             ->assertSee(route('filament.admin.resources.products.edit', ['record' => $product]), false);
 
-        $this->get('/'.rawurlencode($category->slug))
+        $this->get('/'.rawurlencode($category->slug).'/')
             ->assertOk()
             ->assertSee('ویرایش دسته‌بندی')
             ->assertSee(route('filament.admin.resources.categories.edit', ['record' => $category]), false);
+    }
+
+    public function test_urls_without_trailing_slash_redirect_permanently(): void
+    {
+        $category = Category::factory()->create(['title' => 'گلند کابل', 'slug' => 'گلند-کابل']);
+        $product = Product::factory()->create(['title' => 'محصول تست', 'slug' => 'محصول-تست']);
+        $product->categories()->attach($category);
+        Brand::factory()->create(['title' => 'KSM', 'slug' => 'ksm']);
+
+        $response = $this->get('/shop')->assertStatus(301);
+        $this->assertSame('/shop/', $response->headers->get('Location'));
+        $response = $this->get('/shop/page/2')->assertStatus(301);
+        $this->assertSame('/shop/page/2/', $response->headers->get('Location'));
+        $response = $this->get('/shop?filter=1')->assertStatus(301);
+        $this->assertSame('/shop/?filter=1', $response->headers->get('Location'));
+        $response = $this->get('/'.rawurlencode($product->slug))->assertStatus(301);
+        $this->assertSame('/'.rawurlencode($product->slug).'/', $response->headers->get('Location'));
+        $response = $this->get('/'.rawurlencode($category->slug))->assertStatus(301);
+        $this->assertSame('/'.rawurlencode($category->slug).'/', $response->headers->get('Location'));
+        $response = $this->get('/'.rawurlencode('برند').'/ksm')->assertStatus(301);
+        $this->assertSame('/'.rawurlencode('برند').'/ksm/', $response->headers->get('Location'));
+        $response = $this->get('/search?q='.rawurlencode('گلند'))->assertStatus(301);
+        $this->assertSame('/search/?q='.rawurlencode('گلند'), $response->headers->get('Location'));
+        $this->get('/sitemap.xml')->assertOk();
+        $this->get('/robots.txt')->assertOk();
     }
 
     public function test_old_urls_redirect_with_301_and_increment_hits(): void

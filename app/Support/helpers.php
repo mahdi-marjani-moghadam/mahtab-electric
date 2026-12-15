@@ -49,3 +49,17 @@ if (! function_exists('shop_url')) {
         return rtrim($url, '/').'/';
     }
 }
+
+if (! function_exists('home_url')) {
+    function home_url(): string
+    {
+        return rtrim(url('/'), '/').'/';
+    }
+}
+
+if (! function_exists('search_url')) {
+    function search_url(): string
+    {
+        return rtrim(route('search'), '/').'/';
+    }
+}

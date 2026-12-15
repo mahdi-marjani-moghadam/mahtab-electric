@@ -15,7 +15,7 @@ class HomeController extends Controller
     public function __invoke(Request $request): View|RedirectResponse
     {
         if ($request->filled('s')) {
-            return redirect()->route('search', ['q' => (string) $request->query('s')], 301);
+            return redirect()->away(search_url().'?q='.rawurlencode((string) $request->query('s')), 301);
         }
 
         $homePage = Page::published()->where('slug', 'home')->first();
@@ -45,7 +45,7 @@ class HomeController extends Controller
             'posts' => $posts,
             'metaTitle' => $homePage?->meta_title ?: setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $homePage?->meta_description ?: setting('site_description'),
-            'canonical' => url('/'),
+            'canonical' => home_url(),
             'editUrl' => $homePage ? route('filament.admin.resources.pages.edit', ['record' => $homePage]) : null,
             'editLabel' => 'ویرایش صفحه اصلی',
         ]);

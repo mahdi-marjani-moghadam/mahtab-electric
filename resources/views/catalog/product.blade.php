@@ -3,7 +3,7 @@
 @section('content')
     <div class="mx-auto max-w-7xl px-4 py-8">
         <nav class="mb-6 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <a href="{{ route('home') }}" class="hover:text-brand-700">خانه</a>
+            <a href="{{ home_url() }}" class="hover:text-brand-700">خانه</a>
             <span>/</span>
             <a href="{{ shop_url() }}" class="hover:text-brand-700">فروشگاه</a>
             @if ($primaryCategory = $product->primaryCategory())
@@ -53,7 +53,7 @@
                 </div>
                 <h1 class="text-2xl font-bold leading-9 text-slate-900 sm:text-3xl">{{ $product->title }}</h1>
                 @if ($product->brand)
-                    <p class="mt-2 text-sm text-slate-500">برند: <span class="font-medium text-slate-700">{{ $product->brand->title }}</span></p>
+                    <p class="mt-2 text-sm text-slate-500">برند: <a href="{{ brand_url($product->brand->slug) }}" class="font-medium text-brand-700 transition hover:text-brand-900">{{ $product->brand->title }}</a></p>
                 @endif
 
                 @if ($product->excerpt)

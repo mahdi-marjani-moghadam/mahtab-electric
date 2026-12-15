@@ -43,7 +43,7 @@ class ImportCommandTest extends TestCase
             ->assertStatus(301)
             ->assertRedirect('/'.rawurlencode('شیر-آبگرمکن-برقی-فوری').'/');
 
-        $this->get('/'.rawurlencode('شیر-آبگرمکن-برقی-فوری'))
+        $this->get('/'.rawurlencode('شیر-آبگرمکن-برقی-فوری').'/')
             ->assertOk()
             ->assertSee('شیر آبگرمکن برقی فوری')
             ->assertSee('شیر-آبگرمگن-برقی-فوری', false)

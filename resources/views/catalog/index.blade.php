@@ -4,7 +4,7 @@
     <div class="border-b border-slate-200 bg-white">
         <div class="mx-auto max-w-7xl px-4 py-6">
             <nav class="mb-3 flex items-center gap-2 text-xs text-slate-500">
-                <a href="{{ route('home') }}" class="hover:text-brand-700">خانه</a>
+                <a href="{{ home_url() }}" class="hover:text-brand-700">خانه</a>
                 <span>/</span>
                 <span class="text-slate-700">فروشگاه</span>
             </nav>

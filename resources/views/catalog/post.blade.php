@@ -3,7 +3,7 @@
 @section('content')
     <article class="mx-auto max-w-4xl px-4 py-10">
         <nav class="mb-6 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <a href="{{ route('home') }}" class="hover:text-brand-700">خانه</a>
+            <a href="{{ home_url() }}" class="hover:text-brand-700">خانه</a>
             <span>/</span>
             @if ($post->category)
                 <a href="{{ content_url($post->category->slug) }}" class="hover:text-brand-700">{{ $post->category->title }}</a>

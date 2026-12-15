@@ -251,7 +251,7 @@ class CatalogController extends Controller
     {
         $urls = collect();
 
-        $urls->push(['loc' => route('home'), 'lastmod' => now()]);
+        $urls->push(['loc' => home_url(), 'lastmod' => now()]);
 
         foreach (Product::query()->published()->get(['slug', 'updated_at']) as $product) {
             $urls->push(['loc' => content_url($product->slug), 'lastmod' => $product->updated_at]);

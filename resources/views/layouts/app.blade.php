@@ -21,7 +21,7 @@
     <header class="sticky top-0 z-40 shadow-sm">
         <div class="bg-brand-700 text-white">
             <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
-                <a href="{{ route('home') }}" class="flex shrink-0 items-center" aria-label="{{ setting('site_name', 'الکترومهتاب') }}">
+                <a href="{{ home_url() }}" class="flex shrink-0 items-center" aria-label="{{ setting('site_name', 'الکترومهتاب') }}">
                     <img src="{{ media_url('2025/01/لوگو-الکترومهتاب.webp') }}" alt="{{ setting('site_name', 'الکترومهتاب') }}" class="h-8 w-auto mix-blend-lighten sm:h-10">
                 </a>
                 <div class="flex items-center gap-1 sm:gap-2">
@@ -40,7 +40,7 @@
         <div class="hidden bg-accent-500 text-brand-900 lg:block">
             <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2">
                 <nav class="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-sm hide-scrollbar lg:flex-wrap lg:overflow-visible">
-                    <a href="{{ route('home') }}" class="shrink-0 rounded-md px-3 py-1.5 font-bold transition hover:bg-brand-900/10">خانه</a>
+                    <a href="{{ home_url() }}" class="shrink-0 rounded-md px-3 py-1.5 font-bold transition hover:bg-brand-900/10">خانه</a>
                     @foreach ($navCategories ?? [] as $navCategory)
                         @php($children = $navCategory->children->where('is_active', true))
                         <div class="nav-item shrink-0">
@@ -70,21 +70,20 @@
                     <a href="{{ content_url('درباره-ما') }}" class="shrink-0 rounded-md px-3 py-1.5 font-medium text-brand-900/80 transition hover:bg-brand-900/10 hover:text-brand-900 sm:hidden">درباره ما</a>
                     <a href="{{ content_url('تماس-با-ما') }}" class="shrink-0 rounded-md px-3 py-1.5 font-medium text-brand-900/80 transition hover:bg-brand-900/10 hover:text-brand-900 sm:hidden">تماس با ما</a>
                 </nav>
-                <form action="{{ route('search') }}" method="GET" class="hidden w-48 shrink-0 items-center md:flex lg:w-56">
-                    <input type="search" name="q" value="{{ request('q') }}" placeholder="جستجوی محصول..." class="h-9 w-full rounded-r-lg border border-transparent bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:ring-2 focus:ring-brand-900/20">
-                    <button type="submit" class="h-9 rounded-l-lg bg-brand-900 px-3 text-sm font-medium text-white transition hover:bg-brand-800">جستجو</button>
-                </form>
+                <a href="{{ search_url() }}" aria-label="جستجو" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-900 text-white transition hover:bg-brand-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
+                </a>
             </div>
         </div>
 
         <div id="mobile-menu" data-mobile-menu class="absolute inset-x-0 top-full z-50 hidden max-h-[calc(100vh-4rem)] overflow-y-auto border-t-4 border-accent-500 bg-white shadow-2xl lg:hidden">
             <div class="mx-auto max-w-7xl px-4 py-4">
-                <form action="{{ route('search') }}" method="GET" class="mb-4 flex items-center">
+                <form action="{{ search_url() }}" method="GET" class="mb-4 flex items-center">
                     <input type="search" name="q" value="{{ request('q') }}" placeholder="جستجوی محصول..." class="h-10 w-full rounded-r-xl border border-brand-200 bg-brand-50 px-4 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-brand-400 focus:bg-white">
                     <button type="submit" class="h-10 shrink-0 rounded-l-xl bg-brand-900 px-4 text-sm font-medium text-white transition hover:bg-brand-800">جستجو</button>
                 </form>
                 <nav class="divide-y divide-brand-100 text-sm">
-                    <a href="{{ route('home') }}" class="block py-3 font-bold text-brand-900">خانه</a>
+                    <a href="{{ home_url() }}" class="block py-3 font-bold text-brand-900">خانه</a>
                     @foreach ($navCategories ?? [] as $navCategory)
                         @php($children = $navCategory->children->where('is_active', true))
                         @if ($children->isNotEmpty())
@@ -147,7 +146,7 @@
             <div>
                 <h3 class="mb-3 text-sm font-bold text-white">دسترسی سریع</h3>
                 <ul class="space-y-2 text-sm text-slate-400">
-                    <li><a href="{{ route('home') }}" class="transition hover:text-white">خانه</a></li>
+                    <li><a href="{{ home_url() }}" class="transition hover:text-white">خانه</a></li>
                     <li><a href="{{ shop_url() }}" class="transition hover:text-white">فروشگاه</a></li>
                     @if ($navPostCategory ?? null)
                         <li><a href="{{ content_url($navPostCategory->slug) }}" class="transition hover:text-white">وبلاگ</a></li>

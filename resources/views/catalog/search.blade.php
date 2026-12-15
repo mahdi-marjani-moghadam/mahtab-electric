@@ -4,7 +4,7 @@
     <div class="mx-auto max-w-7xl px-4 py-10">
         <div class="mx-auto max-w-2xl">
             <h1 class="mb-4 text-center text-2xl font-bold text-slate-900">جستجو در {{ setting('site_name', 'الکترومهتاب') }}</h1>
-            <form action="{{ route('search') }}" method="GET" class="flex items-center">
+            <form action="{{ search_url() }}" method="GET" class="flex items-center">
                 <input type="search" name="q" value="{{ $query }}" placeholder="نام محصول یا مقاله..." autofocus class="h-12 w-full rounded-r-xl border border-slate-300 bg-white px-4 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100">
                 <button type="submit" class="h-12 rounded-l-xl bg-brand-700 px-6 text-sm font-bold text-white transition hover:bg-brand-800">جستجو</button>
             </form>
