@@ -98,6 +98,35 @@ document.querySelectorAll('[data-mobile-menu-toggle]').forEach((toggle) => {
     });
 });
 
+document.querySelectorAll('[data-collapsible]').forEach((container) => {
+    const body = container.querySelector('[data-collapsible-body]');
+    const toggle = container.querySelector('[data-collapsible-toggle]');
+
+    if (!body || !toggle) {
+        return;
+    }
+
+    const mobile = window.matchMedia('(max-width: 1023px)');
+
+    // Collapsed height matches 4 lines of the rich-content line-height (2) at text-sm (7rem).
+    const update = () => {
+        const expanded = body.classList.contains('is-expanded');
+
+        body.classList.toggle('is-collapsed', mobile.matches && !expanded);
+        toggle.classList.toggle('hidden', !mobile.matches || body.scrollHeight <= 112);
+        toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        toggle.textContent = expanded ? 'نمایش کمتر' : 'نمایش بیشتر';
+    };
+
+    toggle.addEventListener('click', () => {
+        body.classList.toggle('is-expanded');
+        update();
+    });
+
+    mobile.addEventListener('change', update);
+    update();
+});
+
 document.querySelectorAll('[data-product-gallery]').forEach((gallery) => {
     const mainImage = gallery.querySelector('[data-gallery-main]');
     const thumbs = [...gallery.querySelectorAll('[data-gallery-thumb]')];

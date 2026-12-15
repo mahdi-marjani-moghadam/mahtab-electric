@@ -140,6 +140,7 @@ class AdminTest extends TestCase
             ->set('data.phone', '021-00000000')
             ->set('data.home_intro_title', 'عنوان جدید صفحه اصلی')
             ->set('data.home_category_links', [['slug' => 'لوله-پلی-آمید-برق']])
+            ->set('data.footer_quick_links', [['label' => 'لینک تست', 'url' => '/لینک-تست/']])
             ->call('save')
             ->assertHasNoErrors();
 
@@ -147,6 +148,7 @@ class AdminTest extends TestCase
         $this->assertSame('021-00000000', Setting::get('phone'));
         $this->assertSame('عنوان جدید صفحه اصلی', Setting::get('home_intro_title'));
         $this->assertSame('["لوله-پلی-آمید-برق"]', Setting::get('home_category_links'));
+        $this->assertSame('[{"label":"لینک تست","url":"\/لینک-تست\/"}]', Setting::get('footer_quick_links'));
     }
 
     public function test_new_product_upload_uses_year_month_wp_uploads_path(): void

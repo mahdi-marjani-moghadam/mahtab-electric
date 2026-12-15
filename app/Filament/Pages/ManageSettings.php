@@ -64,6 +64,10 @@ class ManageSettings extends Page
                 : 'خرید لوازم برق صنعتی از الکترومهتاب';
         }
 
+        $footerLinks = json_decode((string) ($values['footer_quick_links'] ?? ''), true);
+
+        $values['footer_quick_links'] = is_array($footerLinks) ? $footerLinks : Setting::footerQuickLinks();
+
         $this->form->fill($values);
     }
 
@@ -109,6 +113,21 @@ class ManageSettings extends Page
                             ->defaultItems(0)
                             ->columnSpanFull(),
                     ]),
+                Section::make('فوتر')
+                    ->columnSpanFull()
+                    ->schema([
+                        Repeater::make('footer_quick_links')
+                            ->label('لینک‌های دسترسی سریع فوتر')
+                            ->helperText('عنوان و آدرس هر لینک را وارد کنید؛ آدرس می‌تواند مسیر کامل یا مسیر داخلی مثل /فروشگاه/ باشد. ترتیب با کشیدن ردیف‌ها تغییر می‌کند.')
+                            ->schema([
+                                TextInput::make('label')->label('عنوان')->required(),
+                                TextInput::make('url')->label('آدرس')->required(),
+                            ])
+                            ->reorderable()
+                            ->addActionLabel('افزودن لینک')
+                            ->defaultItems(0)
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 
@@ -140,6 +159,14 @@ class ManageSettings extends Page
             ->all();
 
         $state['home_category_links'] = json_encode($links, JSON_UNESCAPED_UNICODE);
+
+        $quickLinks = collect($state['footer_quick_links'] ?? [])
+            ->filter(fn ($link): bool => filled($link['label'] ?? null) && filled($link['url'] ?? null))
+            ->map(fn ($link): array => ['label' => (string) $link['label'], 'url' => (string) $link['url']])
+            ->values()
+            ->all();
+
+        $state['footer_quick_links'] = json_encode($quickLinks, JSON_UNESCAPED_UNICODE);
 
         foreach ($state as $key => $value) {
             Setting::set((string) $key, $value === null ? null : (string) $value);

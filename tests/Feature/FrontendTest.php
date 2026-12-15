@@ -162,6 +162,9 @@ class FrontendTest extends TestCase
         $this->get('/'.rawurlencode($child->slug).'/')
             ->assertOk()
             ->assertSee('<meta name="description" content="لوله فلکسیبل روکشدار محافظ سیم و کابل است.">', false)
+            ->assertSee('data-collapsible-toggle', false)
+            ->assertSee('نمایش بیشتر')
+            ->assertSee('محافظ سیم و کابل است.')
             ->assertSeeInOrder([
                 '>خانه</a>',
                 '>محصولات</a>',
@@ -238,6 +241,18 @@ class FrontendTest extends TestCase
             ->assertSee('عنوان قابل ویرایش')
             ->assertDontSee('عنوان قدیمی')
             ->assertSeeInOrder(['دسته دوم تست', 'دسته اول تست']);
+    }
+
+    public function test_footer_quick_links_come_from_settings(): void
+    {
+        Setting::set('footer_quick_links', json_encode([
+            ['label' => 'لینک تست فوتر', 'url' => '/لینک-تست/'],
+        ], JSON_UNESCAPED_UNICODE));
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('لینک تست فوتر')
+            ->assertSee('/لینک-تست/', false);
     }
 
     public function test_urls_without_trailing_slash_redirect_permanently(): void

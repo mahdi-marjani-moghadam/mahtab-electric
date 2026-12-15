@@ -16,6 +16,8 @@
             <span class="text-slate-700">{{ $product->title }}</span>
         </nav>
 
+        <h1 class="mb-5 text-2xl font-bold leading-9 text-slate-900 sm:text-3xl">{{ $product->title }}</h1>
+
         <div class="grid gap-8 lg:grid-cols-2">
             @php
                 $galleryImages = collect();
@@ -53,7 +55,6 @@
                         <a href="{{ content_url($category->slug) }}" class="rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 transition hover:bg-brand-100">{{ $category->title }}</a>
                     @endforeach
                 </div>
-                <h1 class="text-2xl font-bold leading-9 text-slate-900 sm:text-3xl">{{ $product->title }}</h1>
                 @if ($product->brand)
                     <p class="mt-2 text-sm text-slate-500">برند: <a href="{{ brand_url($product->brand->slug) }}" class="font-medium text-brand-700 transition hover:text-brand-900">{{ $product->brand->title }}</a></p>
                 @endif

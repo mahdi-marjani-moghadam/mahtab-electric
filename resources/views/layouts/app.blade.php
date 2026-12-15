@@ -146,29 +146,25 @@
                     <img src="{{ media_url('2025/01/لوگو-الکترومهتاب.webp') }}" alt="{{ setting('site_name', 'الکترومهتاب') }}" class="h-9 w-auto mix-blend-lighten">
                 </div>
                 <p class="max-w-xl text-sm leading-7 text-slate-400">{{ setting('site_description', '') }} — تأمین و فروش انواع لوله، گلند، کابلشو، سرسیم و تجهیزات برق صنعتی با کیفیت و ارسال سریع.</p>
-                <a href="tel:{{ setting('mobile', setting('phone', '')) }}" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-accent-500 px-4 py-2 text-sm font-bold text-slate-900 transition hover:bg-accent-400">
+                <a href="tel:{{ setting('mobile', setting('phone', '')) }}" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-accent-500 px-4 py-2 text-sm font-bold text-slate-900 transition hover:bg-accent-400" dir="ltr">
                     {{ setting('mobile', setting('phone', '')) }}
                 </a>
             </div>
             <div>
                 <h3 class="mb-3 text-sm font-bold text-white">دسترسی سریع</h3>
                 <ul class="space-y-2 text-sm text-slate-400">
-                    <li><a href="{{ home_url() }}" class="transition hover:text-white">خانه</a></li>
-                    <li><a href="{{ shop_url() }}" class="transition hover:text-white">فروشگاه</a></li>
-                    @if ($navPostCategory ?? null)
-                        <li><a href="{{ content_url($navPostCategory->slug) }}" class="transition hover:text-white">وبلاگ</a></li>
-                    @endif
-                    <li><a href="{{ content_url('درباره-ما') }}" class="transition hover:text-white">درباره ما</a></li>
-                    <li><a href="{{ content_url('تماس-با-ما') }}" class="transition hover:text-white">تماس با ما</a></li>
+                    @foreach (\App\Models\Setting::footerQuickLinks() as $link)
+                        <li><a href="{{ $link['url'] }}" class="transition hover:text-white">{{ $link['label'] }}</a></li>
+                    @endforeach
                 </ul>
             </div>
             <div>
                 <h3 class="mb-3 text-sm font-bold text-white">اطلاعات تماس</h3>
                 <ul class="space-y-2 text-sm leading-6 text-slate-400">
-                    <li>تلفن: {{ setting('phone', '') }}</li>
-                    <li>موبایل: {{ setting('mobile', '') }}</li>
-                    <li>فکس: {{ setting('fax', '') }}</li>
-                    <li>ایمیل: {{ setting('email', '') }}</li>
+                    <li>تلفن: <span dir="ltr">{{ setting('phone', '') }}</span></li>
+                    <li>موبایل: <span dir="ltr">{{ setting('mobile', '') }}</span></li>
+                    <li>فکس: <span dir="ltr">{{ setting('fax', '') }}</span></li>
+                    <li>ایمیل: <span dir="ltr">{{ setting('email', '') }}</span></li>
                     <li>{{ setting('address', '') }}</li>
                 </ul>
             </div>

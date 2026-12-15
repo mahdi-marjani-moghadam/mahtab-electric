@@ -254,6 +254,13 @@
     display: block;
 }
 
+@media (max-width: 1023px) {
+    .category-description.is-collapsed {
+        max-height: 7rem;
+        overflow: hidden;
+    }
+}
+
 .nav-dropdown {
     display: none;
 }

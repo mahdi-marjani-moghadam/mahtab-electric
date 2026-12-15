@@ -20,7 +20,7 @@
     </div>
 
     <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 lg:grid-cols-[260px_1fr]">
-        <aside class="h-fit rounded-2xl border border-slate-200 bg-white p-4">
+        <aside class="hidden h-fit rounded-2xl border border-slate-200 bg-white p-4 lg:block">
             <h2 class="mb-4 text-sm font-bold text-slate-900">دسته‌بندی‌ها</h2>
             <ul class="space-y-1 text-sm">
                 @foreach ($categories as $navCategory)
@@ -47,7 +47,10 @@
 
         <div>
             @if ($category->body)
-                <div class="rich-content mb-8 rounded-2xl border border-slate-200 bg-white p-5 text-sm">{!! \App\Support\RichContent::render($category->body) !!}</div>
+                <div class="mb-8 rounded-2xl border border-slate-200 bg-white p-5" data-collapsible>
+                    <div class="rich-content category-description is-collapsed text-sm" data-collapsible-body>{!! \App\Support\RichContent::render($category->body) !!}</div>
+                    <button type="button" class="mt-3 hidden text-sm font-bold text-brand-700 transition hover:text-brand-900" data-collapsible-toggle aria-expanded="false">نمایش بیشتر</button>
+                </div>
             @endif
 
             @if ($products->isEmpty())
