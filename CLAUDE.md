@@ -146,3 +146,14 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+## Project Memory (mahtab-electric)
+
+- **Stack/database:** Laravel 13 + Filament 5 + Tailwind v4/Vite RTL Persian. Main app DB is clean schema `mahtab_new`; WordPress source dump is `mahtab_electric` (never query WP tables directly from frontend code). Import via `php artisan wp:import`.
+- **URLs must stay exactly legacy-compatible:** root-level Persian slugs with trailing slash. Use helpers `content_url()`, `brand_url()`, `shop_url()` instead of raw `route('content', ...)`/`route('catalog.index')`. Never remove old addresses.
+- **Legacy URL coverage:** middleware `HandleRedirects`; redirects imported from WP Redirection, active Rank Math, `_wp_old_slug`; `/خانه/`→`/`, `/page/{n}`→`/`, `/feed/`→`/`, old sitemaps→`/sitemap.xml`; brand pages at `/برند/{slug}/`; product tags redirect to tagged product; pagination at `/shop/page/{n}/` and `/{slug}/page/{n}/` (shop/category 12 per page, blog 10 per page). Run `wp:import` after importer/redirect changes.
+- **Media paths:** preserve `/wp-content/uploads/YYYY/MM/name.ext`; use `media_url()` and disk `wp_uploads`; legacy files live in `public/wp-content/uploads` with fallback to old host.
+- **Content mapping:** Product `excerpt` = short specs, `body` = full description. Category `description` = short summary (null after WP import), `body` = full imported article. Strip Elementor markup; render rich text via `App\Support\RichContent`.
+- **Branding:** real logo `wp-content/uploads/2025/01/لوگو-الکترومهتاب.webp`; navy `#131C34`, gold `#F8B900`, light bg `#F0F5FA`. Desktop header = navy top bar + gold category nav with hover dropdowns; mobile (<1024px) = hamburger menu with accordion submenus and search. Home top is the original 4-slide banner slider in `resources/views/home.blade.php`.
+- **Admin:** `/admin` Filament panel; when logged in, frontend shows admin edit buttons per record. Catalog/CTA only (no cart/checkout/prices).
+- **Workflow:** format PHP with `vendor/bin/pint --format agent`; run `php artisan test --compact` (PHPUnit/MySQL); rebuild with `npm run build` after CSS/JS/Blade changes; commit and push `main` to `origin` after each completed request.
