@@ -39,6 +39,8 @@ class HomeController extends Controller
             'posts' => $posts,
             'metaTitle' => $homePage?->meta_title ?: setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $homePage?->meta_description ?: setting('site_description'),
+            'editUrl' => $homePage ? route('filament.admin.resources.pages.edit', ['record' => $homePage]) : null,
+            'editLabel' => 'ویرایش صفحه اصلی',
         ]);
     }
 }

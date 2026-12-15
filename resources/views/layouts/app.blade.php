@@ -69,6 +69,25 @@
         </nav>
     </header>
 
+    @if (auth()->check())
+        <div class="border-b border-brand-200 bg-brand-50">
+            <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs">
+                <span class="font-medium text-brand-900">شما به عنوان مدیر وارد شده‌اید</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    @if (! empty($editUrl ?? null))
+                        <a href="{{ $editUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-1.5 font-bold text-white transition hover:bg-brand-800">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zM19.5 13.5v5.25A2.25 2.25 0 0117.25 21H5.25A2.25 2.25 0 013 18.75V6.75A2.25 2.25 0 015.25 4.5H10.5"/></svg>
+                            {{ $editLabel ?? 'ویرایش در پنل ادمین' }}
+                        </a>
+                    @endif
+                    <a href="{{ url('/admin') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-lg border border-brand-300 bg-white px-3 py-1.5 font-medium text-brand-800 transition hover:bg-brand-100">
+                        پنل مدیریت
+                    </a>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <main class="flex-1">
         @yield('content')
     </main>

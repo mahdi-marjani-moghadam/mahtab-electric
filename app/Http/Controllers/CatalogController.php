@@ -27,6 +27,8 @@ class CatalogController extends Controller
             'title' => 'همه محصولات',
             'metaTitle' => 'فروشگاه محصولات | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => setting('site_description'),
+            'editUrl' => route('filament.admin.resources.products.index'),
+            'editLabel' => 'مدیریت محصولات',
         ]);
     }
 
@@ -49,6 +51,8 @@ class CatalogController extends Controller
             'categories' => $this->navigationCategories(),
             'metaTitle' => $category->meta_title ?: $category->title.' | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $category->meta_description ?: $category->description,
+            'editUrl' => route('filament.admin.resources.categories.edit', ['record' => $category]),
+            'editLabel' => 'ویرایش دسته‌بندی',
         ]);
     }
 
@@ -87,6 +91,8 @@ class CatalogController extends Controller
             'metaTitle' => $product->meta_title ?: $product->title.' | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $product->meta_description ?: $product->excerpt,
             'canonical' => url($product->slug),
+            'editUrl' => route('filament.admin.resources.products.edit', ['record' => $product]),
+            'editLabel' => 'ویرایش محصول',
         ]);
     }
 
@@ -114,6 +120,8 @@ class CatalogController extends Controller
             'metaTitle' => $post->meta_title ?: $post->title.' | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $post->meta_description ?: $post->excerpt,
             'canonical' => url($post->slug),
+            'editUrl' => route('filament.admin.resources.posts.edit', ['record' => $post]),
+            'editLabel' => 'ویرایش نوشته',
         ]);
     }
 
@@ -136,6 +144,8 @@ class CatalogController extends Controller
             'categories' => $categories,
             'metaTitle' => $postCategory->title.' | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $postCategory->description,
+            'editUrl' => route('filament.admin.resources.post-categories.edit', ['record' => $postCategory]),
+            'editLabel' => 'ویرایش دسته وبلاگ',
         ]);
     }
 
@@ -147,6 +157,8 @@ class CatalogController extends Controller
             'page' => $page,
             'metaTitle' => $page->meta_title ?: $page->title.' | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $page->meta_description,
+            'editUrl' => route('filament.admin.resources.pages.edit', ['record' => $page]),
+            'editLabel' => 'ویرایش صفحه',
         ]);
     }
 
@@ -188,6 +200,8 @@ class CatalogController extends Controller
             'posts' => $posts,
             'metaTitle' => 'جستجو'.($query !== '' ? ': '.$query : '').' | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => setting('site_description'),
+            'editUrl' => route('filament.admin.resources.products.index'),
+            'editLabel' => 'مدیریت محصولات',
         ]);
     }
 

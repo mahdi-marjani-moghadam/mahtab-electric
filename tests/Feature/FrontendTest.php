@@ -10,6 +10,7 @@ use App\Models\PostCategory;
 use App\Models\Product;
 use App\Models\Redirect;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -53,6 +54,35 @@ class FrontendTest extends TestCase
         $this->get('/sitemap.xml')->assertOk()->assertSee(rawurlencode($product->slug), false);
         $this->get('/robots.txt')->assertOk();
         $this->get('/not-a-real-page')->assertNotFound();
+    }
+
+    public function test_logged_in_admin_sees_edit_buttons_on_frontend_pages(): void
+    {
+        $user = User::factory()->create();
+
+        $category = Category::factory()->create(['title' => 'گلند کابل', 'slug' => 'گلند-کابل']);
+        $product = Product::factory()->create(['title' => 'محصول تست', 'slug' => 'محصول-تست']);
+        $product->categories()->attach($category);
+        $home = Page::factory()->create(['title' => 'خانه', 'slug' => 'home']);
+
+        $this->get('/')->assertDontSee('ویرایش صفحه اصلی');
+
+        $this->actingAs($user);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('ویرایش صفحه اصلی')
+            ->assertSee(route('filament.admin.resources.pages.edit', ['record' => $home]), false);
+
+        $this->get('/'.rawurlencode($product->slug))
+            ->assertOk()
+            ->assertSee('ویرایش محصول')
+            ->assertSee(route('filament.admin.resources.products.edit', ['record' => $product]), false);
+
+        $this->get('/'.rawurlencode($category->slug))
+            ->assertOk()
+            ->assertSee('ویرایش دسته‌بندی')
+            ->assertSee(route('filament.admin.resources.categories.edit', ['record' => $category]), false);
     }
 
     public function test_old_urls_redirect_with_301_and_increment_hits(): void
