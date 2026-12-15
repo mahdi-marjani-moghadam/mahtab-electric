@@ -44,6 +44,7 @@ class ImportCommandTest extends TestCase
             ->assertRedirect('/'.rawurlencode('شیر-آبگرمکن-برقی-فوری').'/');
 
         $this->get('/'.rawurlencode('شیر-آبگرمکن-برقی-فوری'))->assertOk()->assertSee('شیر آبگرمکن برقی فوری');
+        $this->get('/')->assertOk()->assertSee('href="'.content_url('شیر-آبگرمکن-برقی-فوری').'"', false);
 
         $this->get('/'.rawurlencode('خانه').'/')->assertRedirect('/');
         $this->get('/'.rawurlencode('لوله-برق-پلی-امید-سایز-13-5').'/')

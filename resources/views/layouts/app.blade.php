@@ -60,6 +60,9 @@
                                 </div>
                             @endif
                         </div>
+                        @if ($navCategory->slug === 'سرسیم')
+                            <a href="{{ content_url('شیر-آبگرمکن-برقی-فوری') }}" class="shrink-0 rounded-md px-3 py-1.5 font-medium text-brand-900/80 transition hover:bg-brand-900/10 hover:text-brand-900">شیر آبگرمکن برقی فوری</a>
+                        @endif
                     @endforeach
                     @if ($navPostCategory ?? null)
                         <a href="{{ content_url($navPostCategory->slug) }}" class="shrink-0 rounded-md px-3 py-1.5 font-bold transition hover:bg-brand-900/10">وبلاگ</a>
@@ -99,6 +102,9 @@
                             </details>
                         @else
                             <a href="{{ content_url($navCategory->slug) }}" class="block py-3 font-medium text-brand-800">{{ $navCategory->navigationLabel() }}</a>
+                        @endif
+                        @if ($navCategory->slug === 'سرسیم')
+                            <a href="{{ content_url('شیر-آبگرمکن-برقی-فوری') }}" class="block py-3 font-medium text-brand-800">شیر آبگرمکن برقی فوری</a>
                         @endif
                     @endforeach
                     @if ($navPostCategory ?? null)
