@@ -26,3 +26,51 @@ document.addEventListener('error', (event) => {
     image.dataset.legacyFallback = '1';
     image.src = `${legacyBase}/${url.pathname.slice(prefix.length)}${url.search}`;
 }, true);
+
+document.querySelectorAll('[data-slider]').forEach((slider) => {
+    const slides = [...slider.querySelectorAll('[data-slide]')];
+    const dots = [...slider.querySelectorAll('[data-slide-dot]')];
+
+    if (slides.length < 2) {
+        return;
+    }
+
+    let current = 0;
+    let timer;
+
+    const show = (index) => {
+        current = (index + slides.length) % slides.length;
+
+        slides.forEach((slide, i) => {
+            slide.classList.toggle('is-active', i === current);
+            slide.setAttribute('aria-hidden', i === current ? 'false' : 'true');
+        });
+
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('is-active', i === current);
+            if (i === current) {
+                dot.setAttribute('aria-current', 'true');
+            } else {
+                dot.removeAttribute('aria-current');
+            }
+        });
+    };
+
+    const stop = () => clearInterval(timer);
+    const start = () => {
+        stop();
+        timer = setInterval(() => show(current + 1), 5000);
+    };
+
+    dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => {
+            show(index);
+            start();
+        });
+    });
+
+    slider.addEventListener('mouseenter', stop);
+    slider.addEventListener('mouseleave', start);
+    show(0);
+    start();
+});

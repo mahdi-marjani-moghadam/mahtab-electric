@@ -179,3 +179,29 @@
         display: none;
     }
 }
+
+.slider-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+.slider-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.slider-dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    background-color: rgb(255 255 255 / 0.55);
+    transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.slider-dot.is-active {
+    width: 1.5rem;
+    background-color: #fff;
+}

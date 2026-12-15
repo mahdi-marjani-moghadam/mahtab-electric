@@ -1,66 +1,27 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="relative overflow-hidden bg-brand-950 text-white">
-        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(248,185,0,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(59,77,115,0.32),transparent_50%)]"></div>
-        <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 lg:grid-cols-2 lg:py-24">
-            <div>
-                <span class="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium text-accent-400">
-                    <span class="h-1.5 w-1.5 rounded-full bg-accent-400"></span>
-                    فروشگاه تخصصی تجهیزات برق صنعتی و ساختمانی
-                </span>
-                <h1 class="mb-5 text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">
-                    خرید لوازم برق صنعتی از {{ setting('site_name', 'الکترومهتاب') }}
-                </h1>
-                <p class="mb-8 max-w-xl text-base leading-8 text-slate-300">
-                    {{ setting('site_description', 'تأمین و فروش تجهیزات برق صنعتی و ساختمانی') }}؛ انواع لوله، گلند، کابلشو، سرسیم، جعبه تقسیم و روکش با کیفیت و ارسال سریع.
-                </p>
-                <div class="flex flex-wrap items-center gap-3">
-                    <a href="tel:{{ setting('mobile', setting('phone', '')) }}" class="inline-flex items-center gap-2 rounded-xl bg-accent-500 px-6 py-3 text-sm font-bold text-slate-900 shadow-lg shadow-accent-500/20 transition hover:bg-accent-400">
-                        تماس و ثبت سفارش: {{ setting('mobile', '') }}
-                    </a>
-                    <a href="{{ route('catalog.index') }}" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3 text-sm font-medium text-white transition hover:bg-white/10">
-                        مشاهده محصولات
-                    </a>
+    @php
+        $banners = [
+            ['path' => '2025/06/9305fc9e47bd4aa3bc74614ec80aae7d.w_1920h_514r_k.webp', 'alt' => 'تهران فلکس تولید کننده انواع لوله فلکسی'],
+            ['path' => '2025/06/cd7b23eb5145432eb37abf7e7e64b334.w_1920h_514r_k.webp', 'alt' => 'گلند کابل KSM'],
+            ['path' => '2025/01/f2f48beb174d4de380aaae96c31a7b39.w_1920h_514r_k.jpg', 'alt' => 'محصولات الکترومهتاب'],
+            ['path' => '2025/04/9714eb34-0028-4307-8eee-bc3479f3eaca-2.webp', 'alt' => 'فروش انواع لوله پلی آمید، لوله فلکسیبل، گلند کابل، کابلشو، سرسیم، جعبه تقسیم و روکش حرارتی'],
+        ];
+    @endphp
+
+    <section class="relative overflow-hidden bg-brand-950" data-slider aria-label="بنرهای الکترومهتاب">
+        <div class="relative h-[180px] w-full sm:h-[260px] lg:h-[400px]">
+            @foreach ($banners as $banner)
+                <div class="slider-slide {{ $loop->first ? 'is-active' : '' }}" data-slide @if (! $loop->first) aria-hidden="true" @endif>
+                    <img src="{{ media_url($banner['path']) }}" alt="{{ $banner['alt'] }}" class="h-full w-full object-cover" @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif>
                 </div>
-                <dl class="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-white/10 pt-6 text-center">
-                    <div>
-                        <dt class="text-2xl font-bold text-white">{{ \App\Models\Product::published()->count() }}+</dt>
-                        <dd class="mt-1 text-xs text-slate-400">محصول متنوع</dd>
-                    </div>
-                    <div>
-                        <dt class="text-2xl font-bold text-white">20+</dt>
-                        <dd class="mt-1 text-xs text-slate-400">سال تجربه</dd>
-                    </div>
-                    <div>
-                        <dt class="text-2xl font-bold text-white">24/7</dt>
-                        <dd class="mt-1 text-xs text-slate-400">پشتیبانی و مشاوره</dd>
-                    </div>
-                </dl>
-            </div>
-            <div class="hidden justify-end lg:flex">
-                <div class="w-full max-w-md rounded-3xl border border-white/10 bg-white/5 p-6 shadow-2xl backdrop-blur">
-                    <div class="mb-5 flex items-center gap-3">
-                        <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-500 text-slate-900">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-7 w-7"><path d="M13.5 2L4.5 13.5h6L9 22l9.5-11.5h-6L13.5 2z"/></svg>
-                        </span>
-                        <div>
-                            <p class="text-sm font-bold text-white">مشاوره تخصصی خرید</p>
-                            <p class="text-xs text-slate-400">انتخاب سایز و نوع مناسب تجهیزات</p>
-                        </div>
-                    </div>
-                    <ul class="space-y-3 text-sm text-slate-300">
-                        <li class="flex items-center gap-2"><span class="text-accent-400">✓</span> ارسال سریع به سراسر کشور</li>
-                        <li class="flex items-center gap-2"><span class="text-accent-400">✓</span> ضمانت کیفیت کالا و اصالت</li>
-                        <li class="flex items-center gap-2"><span class="text-accent-400">✓</span> قیمت‌های رقابتی و مناسب بازار</li>
-                        <li class="flex items-center gap-2"><span class="text-accent-400">✓</span> تأمین حضوری از بازار لاله‌زار تهران</li>
-                    </ul>
-                    <div class="mt-6 rounded-2xl bg-slate-950/50 p-4 text-center">
-                        <p class="text-xs text-slate-400">برای سفارش و استعلام قیمت تماس بگیرید</p>
-                        <a href="tel:{{ setting('phone', '') }}" class="mt-1 block text-lg font-bold text-white" dir="ltr">{{ setting('phone', '') }}</a>
-                    </div>
-                </div>
-            </div>
+            @endforeach
+        </div>
+        <div class="absolute inset-x-0 bottom-4 flex justify-center gap-2" role="tablist" aria-label="اسلایدها">
+            @foreach ($banners as $banner)
+                <button type="button" class="slider-dot {{ $loop->first ? 'is-active' : '' }}" data-slide-dot aria-label="نمایش بنر {{ $loop->iteration }}" @if ($loop->first) aria-current="true" @endif></button>
+            @endforeach
         </div>
     </section>
 
