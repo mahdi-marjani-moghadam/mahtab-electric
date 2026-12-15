@@ -105,14 +105,34 @@ class CatalogController extends Controller
 
         $product->increment('views');
 
+        $parentIds = $product->categories->pluck('parent_id')->filter()->unique();
+        $specificCategoryIds = $product->categories
+            ->filter(fn (Category $category): bool => $category->parent_id !== null && ! $parentIds->contains($category->id))
+            ->pluck('id');
+
         $relatedProducts = Product::query()
             ->published()
             ->whereKeyNot($product->id)
-            ->whereHas('categories', fn ($query) => $query->whereIn('categories.id', $product->categories->pluck('id')))
+            ->when(
+                $specificCategoryIds->isNotEmpty(),
+                fn ($query) => $query->whereHas('categories', fn ($categories) => $categories->whereIn('categories.id', $specificCategoryIds)),
+                fn ($query) => $query->whereRaw('1 = 0'),
+            )
             ->with(['categories', 'brand'])
             ->inRandomOrder()
             ->limit(4)
             ->get();
+
+        if ($relatedProducts->isEmpty() && $product->brand_id) {
+            $relatedProducts = Product::query()
+                ->published()
+                ->whereKeyNot($product->id)
+                ->where('brand_id', $product->brand_id)
+                ->with(['categories', 'brand'])
+                ->inRandomOrder()
+                ->limit(4)
+                ->get();
+        }
 
         if ($relatedProducts->isEmpty()) {
             $relatedProducts = Product::query()
@@ -272,6 +292,8 @@ class CatalogController extends Controller
                 ['loc' => url('sitemap-products.xml'), 'lastmod' => now()],
                 ['loc' => url('sitemap-categories.xml'), 'lastmod' => now()],
                 ['loc' => url('sitemap-pages.xml'), 'lastmod' => now()],
+                ['loc' => url('sitemap-posts.xml'), 'lastmod' => now()],
+                ['loc' => url('sitemap-brands.xml'), 'lastmod' => now()],
             ]);
 
             return view('sitemap-index', ['sitemaps' => $sitemaps])->render();
@@ -283,9 +305,25 @@ class CatalogController extends Controller
     public function sitemapMain(): Response
     {
         return $this->sitemapResponse('main', function (): array {
-            $urls = [
+            return [
                 ['loc' => home_url(), 'lastmod' => now()],
             ];
+        });
+    }
+
+    public function sitemapBrands(): Response
+    {
+        return $this->sitemapResponse('brands', function (): array {
+            return Brand::query()->get(['slug', 'updated_at'])
+                ->map(fn (Brand $brand): array => ['loc' => brand_url($brand->slug), 'lastmod' => $brand->updated_at])
+                ->all();
+        });
+    }
+
+    public function sitemapPosts(): Response
+    {
+        return $this->sitemapResponse('posts', function (): array {
+            $urls = [];
 
             foreach (Post::query()->published()->get(['slug', 'updated_at']) as $post) {
                 $urls[] = ['loc' => content_url($post->slug), 'lastmod' => $post->updated_at];
@@ -293,10 +331,6 @@ class CatalogController extends Controller
 
             foreach (PostCategory::query()->get(['slug', 'updated_at']) as $category) {
                 $urls[] = ['loc' => content_url($category->slug), 'lastmod' => $category->updated_at];
-            }
-
-            foreach (Brand::query()->get(['slug', 'updated_at']) as $brand) {
-                $urls[] = ['loc' => brand_url($brand->slug), 'lastmod' => $brand->updated_at];
             }
 
             return $urls;

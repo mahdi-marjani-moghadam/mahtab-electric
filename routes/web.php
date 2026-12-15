@@ -14,9 +14,18 @@ Route::get('/sitemap-main.xml', [CatalogController::class, 'sitemapMain'])->name
 Route::get('/sitemap-products.xml', [CatalogController::class, 'sitemapProducts'])->name('sitemap.products');
 Route::get('/sitemap-categories.xml', [CatalogController::class, 'sitemapCategories'])->name('sitemap.categories');
 Route::get('/sitemap-pages.xml', [CatalogController::class, 'sitemapPages'])->name('sitemap.pages');
+Route::get('/sitemap-posts.xml', [CatalogController::class, 'sitemapPosts'])->name('sitemap.posts');
+Route::get('/sitemap-brands.xml', [CatalogController::class, 'sitemapBrands'])->name('sitemap.brands');
 Route::get('/sitemap_index.xml', fn () => redirect('/sitemap.xml', 301))->name('sitemap.index');
-Route::get('/{sitemap}-sitemap.xml', fn () => redirect('/sitemap.xml', 301))
-    ->whereIn('sitemap', ['post', 'page', 'product', 'category', 'product_brand', 'product_cat'])
+Route::get('/{sitemap}-sitemap.xml', function (string $sitemap) {
+    return redirect(match ($sitemap) {
+        'post', 'article' => '/sitemap-posts.xml',
+        'page' => '/sitemap-pages.xml',
+        'product' => '/sitemap-products.xml',
+        'category', 'product_cat' => '/sitemap-categories.xml',
+        'product_brand' => '/sitemap-brands.xml',
+    }, 301);
+})->whereIn('sitemap', ['post', 'article', 'page', 'product', 'category', 'product_brand', 'product_cat'])
     ->name('sitemap.legacy');
 
 Route::get('/برند/{slug}', [CatalogController::class, 'brand'])->name('brand');

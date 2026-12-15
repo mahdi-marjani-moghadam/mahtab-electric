@@ -62,11 +62,18 @@ class FrontendTest extends TestCase
             ->assertSee(url('sitemap-main.xml'), false)
             ->assertSee(url('sitemap-products.xml'), false)
             ->assertSee(url('sitemap-categories.xml'), false)
-            ->assertSee(url('sitemap-pages.xml'), false);
+            ->assertSee(url('sitemap-pages.xml'), false)
+            ->assertSee(url('sitemap-posts.xml'), false)
+            ->assertSee(url('sitemap-brands.xml'), false);
         $this->get('/sitemap-products.xml')->assertOk()->assertSee(rawurlencode($product->slug), false);
         $this->get('/sitemap-categories.xml')->assertOk()->assertSee(rawurlencode($category->slug), false);
         $this->get('/sitemap-pages.xml')->assertOk()->assertSee(rawurlencode('درباره-ما'), false);
-        $this->get('/sitemap-main.xml')->assertOk()->assertSee(rawurlencode($post->slug), false)->assertSee(brand_url($brand->slug), false);
+        $this->get('/sitemap-posts.xml')->assertOk()->assertSee(rawurlencode($post->slug), false)->assertSee(rawurlencode($postCategory->slug), false);
+        $this->get('/sitemap-brands.xml')->assertOk()->assertSee(brand_url($brand->slug), false);
+        $this->get('/sitemap-main.xml')->assertOk()->assertDontSee(brand_url($brand->slug), false)->assertDontSee(rawurlencode($post->slug), false);
+        $this->get('/product_brand-sitemap.xml')->assertRedirect('/sitemap-brands.xml');
+        $this->get('/post-sitemap.xml')->assertRedirect('/sitemap-posts.xml');
+        $this->get('/article-sitemap.xml')->assertRedirect('/sitemap-posts.xml');
         $this->get('/robots.txt')->assertOk();
         $this->get('/not-a-real-page/')->assertNotFound();
     }
@@ -242,6 +249,28 @@ class FrontendTest extends TestCase
             ->assertSee('عنوان قابل ویرایش')
             ->assertDontSee('عنوان قدیمی')
             ->assertSeeInOrder(['دسته دوم تست', 'دسته اول تست']);
+    }
+
+    public function test_related_products_use_most_specific_category(): void
+    {
+        $root = Category::factory()->create(['title' => 'محصولات', 'slug' => 'محصولات']);
+        $parent = Category::factory()->create(['title' => 'گلند کابل', 'slug' => 'گلند-کابل', 'parent_id' => $root->id]);
+        $leaf = Category::factory()->create(['title' => 'گلند کابل پلاستیکی', 'slug' => 'گلند-کابل-پلاستیکی', 'parent_id' => $parent->id]);
+        $other = Category::factory()->create(['title' => 'لوله فلکسیبل', 'slug' => 'لوله-فلکسیبل', 'parent_id' => $root->id]);
+
+        $product = Product::factory()->create(['title' => 'محصول اصلی', 'slug' => 'محصول-اصلی']);
+        $product->categories()->attach([$root->id, $parent->id, $leaf->id]);
+
+        $related = Product::factory()->create(['title' => 'محصول مرتبط', 'slug' => 'محصول-مرتبط']);
+        $related->categories()->attach([$root->id, $parent->id, $leaf->id]);
+
+        $unrelated = Product::factory()->create(['title' => 'محصول نامرتبط', 'slug' => 'محصول-نامرتبط']);
+        $unrelated->categories()->attach([$root->id, $other->id]);
+
+        $this->get('/'.rawurlencode($product->slug).'/')
+            ->assertOk()
+            ->assertSee('محصول مرتبط')
+            ->assertDontSee('محصول نامرتبط');
     }
 
     public function test_footer_quick_links_come_from_settings(): void
