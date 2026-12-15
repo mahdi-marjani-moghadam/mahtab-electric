@@ -1,0 +1,119 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Pages\ManageSettings;
+use App\Filament\Resources\Products\Pages\CreateProduct;
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\PostCategory;
+use App\Models\Product;
+use App\Models\Redirect;
+use App\Models\Setting;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class AdminTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_admin_can_open_dashboard_and_all_resources(): void
+    {
+        $user = User::factory()->create();
+
+        $category = Category::factory()->create();
+        $brand = Brand::factory()->create();
+        $product = Product::factory()->create(['brand_id' => $brand->id]);
+        $product->categories()->attach($category);
+        $postCategory = PostCategory::factory()->create();
+        $post = Post::factory()->create(['post_category_id' => $postCategory->id]);
+        $page = Page::factory()->create();
+        $redirect = Redirect::create(['from_path' => '/old', 'to_path' => '/new', 'status_code' => 301]);
+
+        Setting::set('site_name', 'الکترومهتاب');
+
+        $this->actingAs($user);
+
+        $urls = [
+            '/admin',
+            '/admin/products',
+            '/admin/products/create',
+            "/admin/products/{$product->id}/edit",
+            '/admin/categories',
+            '/admin/categories/create',
+            "/admin/categories/{$category->id}/edit",
+            '/admin/brands',
+            '/admin/brands/create',
+            "/admin/brands/{$brand->id}/edit",
+            '/admin/posts',
+            '/admin/posts/create',
+            "/admin/posts/{$post->id}/edit",
+            '/admin/post-categories',
+            '/admin/post-categories/create',
+            "/admin/post-categories/{$postCategory->id}/edit",
+            '/admin/pages',
+            '/admin/pages/create',
+            "/admin/pages/{$page->id}/edit",
+            '/admin/redirects',
+            '/admin/redirects/create',
+            "/admin/redirects/{$redirect->id}/edit",
+            '/admin/manage-settings',
+        ];
+
+        foreach ($urls as $url) {
+            $this->get($url)->assertOk();
+        }
+    }
+
+    public function test_product_create_form_includes_rich_editor_features(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $response = $this->get('/admin/products/create')->assertOk();
+
+        $response->assertSee('rich-editor', false);
+    }
+
+    public function test_settings_page_saves_values(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(ManageSettings::class)
+            ->set('data.site_name', 'نام تست')
+            ->set('data.phone', '021-00000000')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame('نام تست', Setting::get('site_name'));
+        $this->assertSame('021-00000000', Setting::get('phone'));
+    }
+
+    public function test_new_product_upload_uses_year_month_wp_uploads_path(): void
+    {
+        Storage::fake('wp_uploads');
+
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(CreateProduct::class)
+            ->fillForm([
+                'title' => 'محصول آزمایشی',
+                'slug' => 'محصول-آزمایشی',
+                'body' => '<p>توضیح آزمایشی</p>',
+                'image' => UploadedFile::fake()->image('product.jpg', 100, 100),
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $product = Product::query()->where('slug', 'محصول-آزمایشی')->firstOrFail();
+
+        $this->assertMatchesRegularExpression('#^\d{4}/\d{2}/[A-Z0-9]+\.jpg$#', $product->image);
+        Storage::disk('wp_uploads')->assertExists($product->image);
+        $this->assertSame('<p>توضیح آزمایشی</p>', $product->body);
+    }
+}

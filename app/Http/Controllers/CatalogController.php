@@ -1,0 +1,234 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\PostCategory;
+use App\Models\Product;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Request;
+
+class CatalogController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $products = Product::query()
+            ->published()
+            ->with(['categories', 'brand'])
+            ->latest('published_at')
+            ->paginate(24);
+
+        return view('catalog.index', [
+            'products' => $products,
+            'categories' => $this->navigationCategories(),
+            'title' => 'همه محصولات',
+            'metaTitle' => 'فروشگاه محصولات | '.setting('site_name', 'الکترومهتاب'),
+            'metaDescription' => setting('site_description'),
+        ]);
+    }
+
+    public function category(string $slug): View
+    {
+        $category = Category::query()->active()->where('slug', rawurldecode($slug))->firstOrFail();
+
+        $categoryIds = $category->descendantAndSelfIds();
+
+        $products = Product::query()
+            ->published()
+            ->whereHas('categories', fn ($query) => $query->whereIn('categories.id', $categoryIds))
+            ->with(['categories', 'brand'])
+            ->latest('published_at')
+            ->paginate(24);
+
+        return view('catalog.category', [
+            'category' => $category,
+            'products' => $products,
+            'categories' => $this->navigationCategories(),
+            'metaTitle' => $category->meta_title ?: $category->title.' | '.setting('site_name', 'الکترومهتاب'),
+            'metaDescription' => $category->meta_description ?: $category->description,
+        ]);
+    }
+
+    public function product(string $slug): View
+    {
+        $product = Product::query()
+            ->published()
+            ->with(['categories', 'brand', 'images'])
+            ->where('slug', rawurldecode($slug))
+            ->firstOrFail();
+
+        $product->increment('views');
+
+        $relatedProducts = Product::query()
+            ->published()
+            ->whereKeyNot($product->id)
+            ->whereHas('categories', fn ($query) => $query->whereIn('categories.id', $product->categories->pluck('id')))
+            ->with(['categories', 'brand'])
+            ->inRandomOrder()
+            ->limit(4)
+            ->get();
+
+        if ($relatedProducts->isEmpty()) {
+            $relatedProducts = Product::query()
+                ->published()
+                ->whereKeyNot($product->id)
+                ->with(['categories', 'brand'])
+                ->latest('published_at')
+                ->limit(4)
+                ->get();
+        }
+
+        return view('catalog.product', [
+            'product' => $product,
+            'relatedProducts' => $relatedProducts,
+            'metaTitle' => $product->meta_title ?: $product->title.' | '.setting('site_name', 'الکترومهتاب'),
+            'metaDescription' => $product->meta_description ?: $product->excerpt,
+            'canonical' => url($product->slug),
+        ]);
+    }
+
+    public function post(string $slug): View
+    {
+        $post = Post::query()
+            ->published()
+            ->with('category')
+            ->where('slug', rawurldecode($slug))
+            ->firstOrFail();
+
+        $post->increment('views');
+
+        $relatedPosts = Post::query()
+            ->published()
+            ->whereKeyNot($post->id)
+            ->with('category')
+            ->latest('published_at')
+            ->limit(3)
+            ->get();
+
+        return view('catalog.post', [
+            'post' => $post,
+            'relatedPosts' => $relatedPosts,
+            'metaTitle' => $post->meta_title ?: $post->title.' | '.setting('site_name', 'الکترومهتاب'),
+            'metaDescription' => $post->meta_description ?: $post->excerpt,
+            'canonical' => url($post->slug),
+        ]);
+    }
+
+    public function postCategory(string $slug): View
+    {
+        $postCategory = PostCategory::query()->where('slug', rawurldecode($slug))->firstOrFail();
+
+        $posts = Post::query()
+            ->published()
+            ->where('post_category_id', $postCategory->id)
+            ->with('category')
+            ->latest('published_at')
+            ->paginate(12);
+
+        $categories = Category::navigationRoots();
+
+        return view('catalog.blog', [
+            'postCategory' => $postCategory,
+            'posts' => $posts,
+            'categories' => $categories,
+            'metaTitle' => $postCategory->title.' | '.setting('site_name', 'الکترومهتاب'),
+            'metaDescription' => $postCategory->description,
+        ]);
+    }
+
+    public function page(string $slug): View
+    {
+        $page = Page::query()->published()->where('slug', rawurldecode($slug))->firstOrFail();
+
+        return view('catalog.page', [
+            'page' => $page,
+            'metaTitle' => $page->meta_title ?: $page->title.' | '.setting('site_name', 'الکترومهتاب'),
+            'metaDescription' => $page->meta_description,
+        ]);
+    }
+
+    public function search(Request $request): View
+    {
+        $query = trim((string) $request->query('q', ''));
+
+        $products = collect();
+        $posts = collect();
+
+        if ($query !== '') {
+            $products = Product::query()
+                ->published()
+                ->where(function ($builder) use ($query): void {
+                    $builder->where('title', 'like', "%{$query}%")
+                        ->orWhere('excerpt', 'like', "%{$query}%")
+                        ->orWhere('body', 'like', "%{$query}%");
+                })
+                ->with(['categories', 'brand'])
+                ->latest('published_at')
+                ->limit(24)
+                ->get();
+
+            $posts = Post::query()
+                ->published()
+                ->where(function ($builder) use ($query): void {
+                    $builder->where('title', 'like', "%{$query}%")
+                        ->orWhere('excerpt', 'like', "%{$query}%")
+                        ->orWhere('body', 'like', "%{$query}%");
+                })
+                ->latest('published_at')
+                ->limit(12)
+                ->get();
+        }
+
+        return view('catalog.search', [
+            'query' => $query,
+            'products' => $products,
+            'posts' => $posts,
+            'metaTitle' => 'جستجو'.($query !== '' ? ': '.$query : '').' | '.setting('site_name', 'الکترومهتاب'),
+            'metaDescription' => setting('site_description'),
+        ]);
+    }
+
+    public function sitemap()
+    {
+        $urls = collect();
+
+        $urls->push(['loc' => route('home'), 'lastmod' => now()]);
+
+        foreach (Product::query()->published()->get(['slug', 'updated_at']) as $product) {
+            $urls->push(['loc' => url(rawurlencode($product->slug)), 'lastmod' => $product->updated_at]);
+        }
+
+        foreach (Category::query()->active()->get(['slug', 'updated_at']) as $category) {
+            $urls->push(['loc' => url(rawurlencode($category->slug)), 'lastmod' => $category->updated_at]);
+        }
+
+        foreach (Post::query()->published()->get(['slug', 'updated_at']) as $post) {
+            $urls->push(['loc' => url(rawurlencode($post->slug)), 'lastmod' => $post->updated_at]);
+        }
+
+        foreach (PostCategory::query()->get(['slug', 'updated_at']) as $category) {
+            $urls->push(['loc' => url(rawurlencode($category->slug)), 'lastmod' => $category->updated_at]);
+        }
+
+        foreach (Page::query()->published()->where('slug', '!=', 'home')->get(['slug', 'updated_at']) as $page) {
+            $urls->push(['loc' => url(rawurlencode($page->slug)), 'lastmod' => $page->updated_at]);
+        }
+
+        $urls->push(['loc' => route('catalog.index'), 'lastmod' => now()]);
+
+        return response()
+            ->view('sitemap', ['urls' => $urls])
+            ->header('Content-Type', 'application/xml');
+    }
+
+    /**
+     * @return Collection<int, Category>
+     */
+    private function navigationCategories()
+    {
+        return Category::navigationRoots();
+    }
+}

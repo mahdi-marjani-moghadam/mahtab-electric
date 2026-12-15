@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\Product;
+use Illuminate\Contracts\View\View;
+
+class HomeController extends Controller
+{
+    public function __invoke(): View
+    {
+        $homePage = Page::published()->where('slug', 'home')->first();
+        $aboutPage = Page::published()->where('slug', 'درباره-ما')->first();
+
+        $categories = Category::navigationRoots()->filter(fn (Category $category): bool => $category->products_count > 0)->values();
+
+        $products = Product::query()
+            ->published()
+            ->with(['categories', 'brand'])
+            ->latest('published_at')
+            ->limit(8)
+            ->get();
+
+        $posts = Post::query()
+            ->published()
+            ->with('category')
+            ->latest('published_at')
+            ->limit(3)
+            ->get();
+
+        return view('home', [
+            'homePage' => $homePage,
+            'aboutPage' => $aboutPage,
+            'categories' => $categories,
+            'products' => $products,
+            'posts' => $posts,
+            'metaTitle' => $homePage?->meta_title ?: setting('site_name', 'الکترومهتاب'),
+            'metaDescription' => $homePage?->meta_description ?: setting('site_description'),
+        ]);
+    }
+}

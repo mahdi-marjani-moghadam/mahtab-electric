@@ -1,0 +1,32 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+@import '../../../../vendor/awcodes/richer-editor/resources/css/index.css';
+
+@source '../../../../vendor/awcodes/richer-editor/resources/views/**/*.blade.php';
+
+.read-more-box {
+    margin: 1rem 0;
+    padding: 0.75rem;
+    border: 1px solid rgba(14, 116, 144, 0.18);
+    border-radius: 0.5rem;
+    background-color: rgba(14, 116, 144, 0.06);
+}
+
+.fi-fo-rich-editor:not(.fi-fo-rich-editor-fullscreen) .fi-fo-rich-editor-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background-color: var(--bg-color, #fff);
+}
+
+.dark .fi-fo-rich-editor:not(.fi-fo-rich-editor-fullscreen) .fi-fo-rich-editor-toolbar {
+    background-color: var(--bg-color, #1f2937);
+}
+
+.fi-fo-rich-editor-fullscreen .ProseMirror {
+    height: calc(100vh - 120px) !important;
+    overflow-y: auto !important;
+}

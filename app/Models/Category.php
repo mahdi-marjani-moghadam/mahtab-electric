@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Category extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'parent_id', 'title', 'slug', 'description', 'body',
+        'meta_title', 'meta_description', 'sort_order', 'is_active',
+    ];
+
+    protected function casts(): array
+    {
+        return ['is_active' => 'boolean'];
+    }
+
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id')->orderBy('sort_order')->orderBy('title');
+    }
+
+    public function products(): BelongsToMany
+    {
+        return $this->belongsToMany(Product::class);
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
+    /**
+     * @return array<int>
+     */
+    public function descendantAndSelfIds(): array
+    {
+        $categories = static::query()->get(['id', 'parent_id']);
+        $ids = [$this->id];
+        $stack = [$this->id];
+
+        while (($parentId = array_pop($stack)) !== null) {
+            foreach ($categories as $category) {
+                if ((int) $category->parent_id === (int) $parentId && ! in_array($category->id, $ids, true)) {
+                    $ids[] = $category->id;
+                    $stack[] = $category->id;
+                }
+            }
+        }
+
+        return $ids;
+    }
+
+    public function publicUrl(): string
+    {
+        return route('content', $this->slug);
+    }
+
+    /**
+     * Top navigation categories live under the WooCommerce root category "محصولات".
+     *
+     * @return Collection<int, self>
+     */
+    public static function navigationRoots()
+    {
+        $rootId = static::query()->where('slug', 'محصولات')->value('id');
+
+        return static::query()
+            ->active()
+            ->when(
+                $rootId,
+                fn ($query) => $query->where('parent_id', $rootId),
+                fn ($query) => $query->whereNull('parent_id'),
+            )
+            ->with('children')
+            ->withCount(['products' => fn ($query) => $query->published()])
+            ->orderBy('sort_order')
+            ->orderBy('title')
+            ->get();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function parentOptions(?self $record = null): array
+    {
+        return static::query()
+            ->orderBy('sort_order')
+            ->orderBy('title')
+            ->get(['id', 'title'])
+            ->reject(fn (self $category): bool => $record !== null && $category->id === $record->id)
+            ->pluck('title', 'id')
+            ->all();
+    }
+}

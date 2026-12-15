@@ -1,0 +1,181 @@
+@import 'tailwindcss';
+
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+
+@font-face {
+    font-family: 'vazir';
+    src: url('../fonts/vazir/Farsi-Digits-Without-Latin/Vazir-FD-WOL.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'vazir';
+    src: url('../fonts/vazir/Farsi-Digits-Without-Latin/Vazir-Medium-FD-WOL.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'vazir';
+    src: url('../fonts/vazir/Farsi-Digits-Without-Latin/Vazir-Bold-FD-WOL.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@theme {
+    --font-sans: 'vazir', ui-sans-serif, system-ui, sans-serif;
+
+    --color-brand-50: #ecfeff;
+    --color-brand-100: #cffafe;
+    --color-brand-200: #a5f3fc;
+    --color-brand-300: #67e8f9;
+    --color-brand-400: #22d3ee;
+    --color-brand-500: #06b6d4;
+    --color-brand-600: #0891b2;
+    --color-brand-700: #0e7490;
+    --color-brand-800: #155e75;
+    --color-brand-900: #164e63;
+    --color-brand-950: #083344;
+
+    --color-accent-400: #fbbf24;
+    --color-accent-500: #f59e0b;
+    --color-accent-600: #d97706;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background-color: var(--color-slate-50);
+        color: var(--color-slate-800);
+    }
+
+    .rich-content {
+        line-height: 2;
+        color: var(--color-slate-700);
+    }
+
+    .rich-content h1,
+    .rich-content h2,
+    .rich-content h3,
+    .rich-content h4 {
+        color: var(--color-slate-900);
+        font-weight: 700;
+        line-height: 1.5;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .rich-content h1 {
+        font-size: 1.75rem;
+    }
+
+    .rich-content h2 {
+        font-size: 1.4rem;
+    }
+
+    .rich-content h3 {
+        font-size: 1.15rem;
+    }
+
+    .rich-content h4 {
+        font-size: 1rem;
+    }
+
+    .rich-content p {
+        margin-bottom: 1rem;
+    }
+
+    .rich-content a {
+        color: var(--color-brand-700);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .rich-content a:hover {
+        color: var(--color-brand-900);
+    }
+
+    .rich-content ul {
+        list-style: disc;
+        padding-right: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .rich-content ol {
+        list-style: decimal;
+        padding-right: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .rich-content li {
+        margin-bottom: 0.4rem;
+    }
+
+    .rich-content img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border-radius: 0.75rem;
+        margin: 1rem auto;
+        box-shadow: 0 4px 20px rgb(15 23 42 / 0.08);
+    }
+
+    .rich-content table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.25rem 0;
+        font-size: 0.9rem;
+    }
+
+    .rich-content th,
+    .rich-content td {
+        border: 1px solid var(--color-slate-200);
+        padding: 0.55rem 0.75rem;
+        text-align: right;
+    }
+
+    .rich-content th {
+        background-color: var(--color-slate-100);
+        font-weight: 700;
+    }
+
+    .rich-content blockquote {
+        border-right: 4px solid var(--color-brand-400);
+        background-color: var(--color-brand-50);
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        margin: 1rem 0;
+    }
+
+    .rich-content .read-more-box {
+        margin: 1rem 0;
+        padding: 0.85rem 1rem;
+        border: 1px solid var(--color-brand-200);
+        border-radius: 0.75rem;
+        background-color: var(--color-brand-50);
+    }
+
+    .rich-content iframe,
+    .rich-content video {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border-radius: 0.75rem;
+        margin: 1rem 0;
+    }
+}
+
+@utility hide-scrollbar {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
