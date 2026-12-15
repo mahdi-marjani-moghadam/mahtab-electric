@@ -17,9 +17,14 @@ class HandleRedirects
         }
 
         $path = '/'.ltrim(rawurldecode($request->path()), '/');
+        $normalized = rtrim($path, '/') ?: '/';
 
-        if ($path === '/') {
+        if ($normalized === '/') {
             return $next($request);
+        }
+
+        if ($normalized === '/shop' || preg_match('#^/shop/page/\d+$#', $normalized)) {
+            return redirect('/', 301);
         }
 
         $redirects = ContentCache::remember('redirects:map', fn () => Redirect::query()->get()->keyBy('from_path'));

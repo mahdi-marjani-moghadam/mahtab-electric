@@ -93,9 +93,6 @@
         $pageSchemaType = 'CollectionPage';
         $breadcrumbs[] = ['name' => 'خانه', 'url' => home_url()];
         $breadcrumbs[] = ['name' => 'برند '.$brand->title, 'url' => brand_url($brand->slug)];
-    } elseif ($seoPage === 'shop') {
-        $pageSchemaType = 'CollectionPage';
-        $breadcrumbs[] = ['name' => 'خانه', 'url' => home_url()];
     } elseif ($seoPage === 'search') {
         $pageSchemaType = 'SearchResultsPage';
     }

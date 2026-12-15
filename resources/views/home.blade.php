@@ -32,7 +32,6 @@
                     <h2 class="text-2xl font-bold text-slate-900">دسته‌بندی محصولات</h2>
                     <p class="mt-2 text-sm text-slate-500">محصول مورد نیاز خود را از میان دسته‌بندی‌ها پیدا کنید.</p>
                 </div>
-                <a href="{{ shop_url() }}" class="shrink-0 text-sm font-bold text-brand-700 transition hover:text-brand-900">همه محصولات ←</a>
             </div>
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                 @foreach ($categories as $category)
@@ -55,7 +54,6 @@
                         <h2 class="text-2xl font-bold text-slate-900">جدیدترین محصولات {{ setting('site_name', 'الکترومهتاب') }}</h2>
                         <p class="mt-2 text-sm text-slate-500">تازه‌ترین محصولات اضافه‌شده به فروشگاه.</p>
                     </div>
-                    <a href="{{ shop_url() }}" class="shrink-0 text-sm font-bold text-brand-700 transition hover:text-brand-900">مشاهده همه ←</a>
                 </div>
                 <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                     @foreach ($products as $product)

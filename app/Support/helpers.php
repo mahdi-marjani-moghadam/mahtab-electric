@@ -39,17 +39,6 @@ if (! function_exists('brand_url')) {
     }
 }
 
-if (! function_exists('shop_url')) {
-    function shop_url(int $page = 1): string
-    {
-        $url = $page > 1
-            ? route('catalog.page', ['page' => $page])
-            : route('catalog.index');
-
-        return rtrim($url, '/').'/';
-    }
-}
-
 if (! function_exists('home_url')) {
     function home_url(): string
     {

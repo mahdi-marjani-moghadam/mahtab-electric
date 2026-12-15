@@ -13,6 +13,7 @@ use App\Models\Redirect;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class FrontendTest extends TestCase
@@ -48,7 +49,7 @@ class FrontendTest extends TestCase
 
         $this->get('/')->assertOk()->assertSee('لینک منوی تست')->assertSee('زیرمنوی تست')->assertSee(content_url($category->slug), false)->assertSee(content_url($childCategory->slug), false)->assertSee('گلند کابل')->assertSee('9305fc9e47bd4aa3bc74614ec80aae7d', false)->assertSee('aria-controls="mobile-menu"', false);
 
-        $this->get('/shop/')->assertOk()->assertSee('گلند فلزی');
+        $this->get('/shop/')->assertRedirect('/');
         $this->get('/'.rawurlencode($category->slug).'/')->assertOk()->assertSee('گلند فلزی');
         $this->get('/'.rawurlencode($product->slug).'/')->assertOk()->assertSee('گلند فلزی')->assertSee('تهران باکس')->assertSee(brand_url($brand->slug), false);
         $this->get('/'.rawurlencode('برند').'/'.$brand->slug.'/')->assertOk()->assertSee('گلند فلزی');
@@ -131,8 +132,8 @@ class FrontendTest extends TestCase
             ->assertSee('Disallow: /admin')
             ->assertSee('Sitemap: '.url('sitemap.xml'));
 
-        $this->get('/shop/page/999/')->assertNotFound();
-        $this->get('/shop/page/1/')->assertRedirect(shop_url());
+        $this->get('/shop/page/999/')->assertRedirect('/');
+        $this->get('/shop/page/1/')->assertRedirect('/');
         $this->get('/'.rawurlencode($category->slug).'/page/999/')->assertNotFound();
         $this->get('/'.rawurlencode($category->slug).'/page/1/')->assertRedirect(content_url($category->slug));
         $this->get('/'.rawurlencode($postCategory->slug).'/page/999/')->assertNotFound();
@@ -177,7 +178,7 @@ class FrontendTest extends TestCase
     {
         Setting::set('site_name', 'نام اول');
         Page::factory()->create(['title' => 'خانه', 'slug' => 'home']);
-        $menu = MenuItem::factory()->create(['title' => 'منوی اول', 'url' => '/shop/']);
+        $menu = MenuItem::factory()->create(['title' => 'منوی اول', 'url' => '/']);
 
         $this->get('/')->assertOk()->assertSee('نام اول')->assertSee('منوی اول');
 
@@ -262,12 +263,11 @@ class FrontendTest extends TestCase
         $product->categories()->attach($category);
         Brand::factory()->create(['title' => 'KSM', 'slug' => 'ksm']);
 
-        $response = $this->get('/shop')->assertStatus(301);
-        $this->assertSame('/shop/', $response->headers->get('Location'));
-        $response = $this->get('/shop/page/2')->assertStatus(301);
-        $this->assertSame('/shop/page/2/', $response->headers->get('Location'));
-        $response = $this->get('/shop?filter=1')->assertStatus(301);
-        $this->assertSame('/shop/?filter=1', $response->headers->get('Location'));
+        $this->get('/shop')->assertRedirect('/');
+        $this->get('/shop/')->assertRedirect('/');
+        $this->get('/shop/page/2')->assertRedirect('/');
+        $this->get('/shop/page/2/')->assertRedirect('/');
+        $this->assertFalse(Route::has('catalog.index'));
         $response = $this->get('/'.rawurlencode($product->slug))->assertStatus(301);
         $this->assertSame('/'.rawurlencode($product->slug).'/', $response->headers->get('Location'));
         $response = $this->get('/'.rawurlencode($category->slug))->assertStatus(301);

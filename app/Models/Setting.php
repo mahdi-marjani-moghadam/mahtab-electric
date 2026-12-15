@@ -42,7 +42,6 @@ class Setting extends Model
 
         $links = [
             ['label' => 'خانه', 'url' => home_url()],
-            ['label' => 'فروشگاه', 'url' => shop_url()],
         ];
 
         if ($blog = PostCategory::query()->first()) {

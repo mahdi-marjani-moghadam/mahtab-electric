@@ -118,7 +118,7 @@ class ManageSettings extends Page
                     ->schema([
                         Repeater::make('footer_quick_links')
                             ->label('لینک‌های دسترسی سریع فوتر')
-                            ->helperText('عنوان و آدرس هر لینک را وارد کنید؛ آدرس می‌تواند مسیر کامل یا مسیر داخلی مثل /فروشگاه/ باشد. ترتیب با کشیدن ردیف‌ها تغییر می‌کند.')
+                            ->helperText('عنوان و آدرس هر لینک را وارد کنید؛ آدرس می‌تواند مسیر کامل یا مسیر داخلی مثل /وبلاگ/ باشد. ترتیب با کشیدن ردیف‌ها تغییر می‌کند.')
                             ->schema([
                                 TextInput::make('label')->label('عنوان')->required(),
                                 TextInput::make('url')->label('آدرس')->required(),

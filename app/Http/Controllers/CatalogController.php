@@ -18,44 +18,6 @@ use Illuminate\Support\Str;
 
 class CatalogController extends Controller
 {
-    public function index(Request $request, ?int $page = null): View|RedirectResponse
-    {
-        if ($page !== null) {
-            if ($page < 1) {
-                abort(404);
-            }
-
-            if ($page === 1) {
-                return redirect()->to(shop_url(), 301);
-            }
-
-            $request->merge(['page' => $page]);
-        }
-
-        $products = Product::query()
-            ->published()
-            ->with(['categories', 'brand'])
-            ->latest('published_at')
-            ->paginate(12);
-
-        if ($products->currentPage() > $products->lastPage()) {
-            abort(404);
-        }
-
-        return view('catalog.index', [
-            'seoPage' => 'shop',
-            'products' => $products,
-            'categories' => $this->navigationCategories(),
-            'title' => 'فروشگاه',
-            'metaTitle' => 'فروشگاه | '.setting('site_name', 'الکترومهتاب'),
-            'metaDescription' => setting('site_description'),
-            'canonical' => shop_url($products->currentPage()),
-            'paginationUrl' => fn (int $page): string => shop_url($page),
-            'editUrl' => route('filament.admin.resources.products.index'),
-            'editLabel' => 'مدیریت محصولات',
-        ]);
-    }
-
     public function brand(string $slug, ?int $page = null): View|RedirectResponse
     {
         $brandSlug = rawurldecode($slug);
@@ -323,7 +285,6 @@ class CatalogController extends Controller
         return $this->sitemapResponse('main', function (): array {
             $urls = [
                 ['loc' => home_url(), 'lastmod' => now()],
-                ['loc' => shop_url(), 'lastmod' => now()],
             ];
 
             foreach (Post::query()->published()->get(['slug', 'updated_at']) as $post) {

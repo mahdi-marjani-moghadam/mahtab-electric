@@ -62,7 +62,7 @@ class ImportCommandTest extends TestCase
             ->assertRedirect('/'.rawurlencode('شیر-آبگرمکن-برقی-فوری').'/');
         $this->get('/'.rawurlencode('برند').'/ksm/')->assertOk()->assertSee('KSM');
         $this->get('/'.rawurlencode('وبلاگ').'/page/2/')->assertOk();
-        $this->get('/shop/page/2/')->assertOk();
+        $this->get('/shop/page/2/')->assertRedirect('/');
         $this->get('/page/2/')->assertRedirect('/');
         $this->get('/feed/')->assertRedirect('/');
         $this->get('/sitemap_index.xml')->assertRedirect('/sitemap.xml');

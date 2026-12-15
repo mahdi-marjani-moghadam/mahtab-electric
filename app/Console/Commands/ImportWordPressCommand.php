@@ -465,7 +465,7 @@ class ImportWordPressCommand extends Command
                 ? Product::query()->where('wp_id', (int) $productWpId)->value('slug')
                 : null;
 
-            $to = $targetSlug ? '/'.$targetSlug : '/shop';
+            $to = $targetSlug ? '/'.$targetSlug : '/';
 
             $this->addLegacyRedirect('/'.$old, $to);
             $this->addLegacyRedirect('/product-tag/'.$old, $to);
@@ -526,7 +526,7 @@ class ImportWordPressCommand extends Command
         }
 
         if ($postType === 'product') {
-            return '/shop';
+            return '/';
         }
 
         if ($postType === 'post') {

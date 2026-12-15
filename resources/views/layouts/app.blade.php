@@ -52,7 +52,6 @@
                     <a href="{{ content_url('درباره-ما') }}" class="hidden rounded-md px-3 py-2 text-sm text-white/90 transition hover:bg-white/10 hover:text-accent-400 sm:inline-flex">درباره ما</a>
                     <a href="{{ content_url('تماس-با-ما') }}" class="hidden rounded-md px-3 py-2 text-sm text-white/90 transition hover:bg-white/10 hover:text-accent-400 sm:inline-flex">تماس با ما</a>
                     <a href="tel:{{ setting('mobile', setting('phone', '')) }}" class="inline-flex items-center rounded-md bg-accent-500 px-3 py-2 text-xs font-bold text-brand-900 transition hover:bg-accent-400 sm:px-4 sm:text-sm" dir="ltr">{{ setting('mobile', setting('phone', '')) }}</a>
-                    <a href="{{ shop_url() }}" class="hidden rounded-md border border-white/20 px-3 py-2 text-xs font-medium text-white transition hover:border-accent-400 hover:text-accent-400 sm:inline-flex sm:text-sm">فروشگاه</a>
                     <button type="button" data-mobile-menu-toggle aria-controls="mobile-menu" aria-expanded="false" aria-label="باز کردن منو" class="inline-flex items-center justify-center rounded-md border border-white/25 bg-white/10 p-2 text-white transition hover:bg-white/20 lg:hidden">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="menu-open-icon h-5 w-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5"/></svg>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="menu-close-icon h-5 w-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -118,7 +117,6 @@
                     @endforeach
                     <a href="{{ content_url('درباره-ما') }}" class="block py-3 font-medium text-brand-800">درباره ما</a>
                     <a href="{{ content_url('تماس-با-ما') }}" class="block py-3 font-medium text-brand-800">تماس با ما</a>
-                    <a href="{{ shop_url() }}" class="block py-3 font-medium text-brand-800">فروشگاه</a>
                 </nav>
                 <div class="mt-4 grid grid-cols-2 gap-2">
                     <a href="tel:{{ setting('mobile', setting('phone', '')) }}" class="rounded-xl bg-accent-500 px-4 py-3 text-center text-sm font-bold text-brand-900 transition hover:bg-accent-400" dir="ltr">{{ setting('mobile', setting('phone', '')) }}</a>

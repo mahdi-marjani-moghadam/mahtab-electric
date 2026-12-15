@@ -30,7 +30,7 @@
 
         @if ($post->image)
             <div class="mb-8 overflow-hidden rounded-3xl border border-slate-200 bg-white">
-                <img src="{{ media_url($post->image) }}" alt="{{ $post->image_alt ?: $post->title }}" class="w-full object-cover">
+                <img src="{{ media_url($post->image) }}" alt="{{ $post->image_alt ?: $post->title }}" class="w-full object-cover" fetchpriority="high">
             </div>
         @endif
 

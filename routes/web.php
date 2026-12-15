@@ -7,8 +7,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/page/{page}', fn () => redirect('/', 301))->whereNumber('page')->name('home.page');
-Route::get('/shop', [CatalogController::class, 'index'])->name('catalog.index');
-Route::get('/shop/page/{page}', [CatalogController::class, 'index'])->whereNumber('page')->name('catalog.page');
 Route::get('/search', [CatalogController::class, 'search'])->name('search');
 Route::get('/feed', fn () => redirect('/', 301))->name('feed');
 Route::get('/sitemap.xml', [CatalogController::class, 'sitemapIndex'])->name('sitemap');

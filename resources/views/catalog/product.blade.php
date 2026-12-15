@@ -31,7 +31,7 @@
             <div class="rounded-3xl border border-slate-200 bg-white p-4" data-product-gallery>
                 <div class="overflow-hidden rounded-2xl bg-slate-100">
                     @if ($galleryImages->isNotEmpty())
-                        <img src="{{ media_url($galleryImages->first()['path']) }}" alt="{{ $galleryImages->first()['alt'] }}" class="aspect-square h-auto w-full object-cover" data-gallery-main>
+                        <img src="{{ media_url($galleryImages->first()['path']) }}" alt="{{ $galleryImages->first()['alt'] }}" class="aspect-square h-auto w-full object-cover" fetchpriority="high" data-gallery-main>
                     @else
                         <div class="flex aspect-square w-full items-center justify-center text-slate-300">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-24 w-24"><path d="M13.5 2L4.5 13.5h6L9 22l9.5-11.5h-6L13.5 2z"/></svg>
