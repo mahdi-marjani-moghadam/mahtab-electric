@@ -78,6 +78,18 @@ class Category extends Model
     {
         $rootId = static::query()->where('slug', 'محصولات')->value('id');
 
+        $preferredOrder = [
+            'لوله-پلی-آمید-برق',
+            'لوله-فلکسیبل',
+            'گلند-کابل',
+            'گلند-فلکسیبل',
+            'سرسیم',
+            'کابلشو',
+            'بست-کمربندی',
+            'جعبه-تقسیم',
+            'روکش-سیم-و-کابل',
+        ];
+
         return static::query()
             ->active()
             ->when(
@@ -87,9 +99,23 @@ class Category extends Model
             )
             ->with('children')
             ->withCount(['products' => fn ($query) => $query->published()])
-            ->orderBy('sort_order')
-            ->orderBy('title')
-            ->get();
+            ->get()
+            ->sortBy(function (self $category) use ($preferredOrder): string {
+                $index = array_search($category->slug, $preferredOrder, true);
+
+                return sprintf('%03d-%010d', $index === false ? 999 : $index, $category->sort_order);
+            })
+            ->values();
+    }
+
+    public function navigationLabel(): string
+    {
+        return match ($this->slug) {
+            'بست-کمربندی' => 'بست کمربندی',
+            'جعبه-تقسیم' => 'جعبه تقسیم',
+            'گلند-فلکسیبل' => 'گلند فلکسیبل',
+            default => $this->title,
+        };
     }
 
     /**

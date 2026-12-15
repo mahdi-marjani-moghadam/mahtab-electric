@@ -38,7 +38,24 @@
                 <nav class="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-sm hide-scrollbar lg:flex-wrap lg:overflow-visible">
                     <a href="{{ route('home') }}" class="shrink-0 rounded-md px-3 py-1.5 font-bold transition hover:bg-brand-900/10">خانه</a>
                     @foreach ($navCategories ?? [] as $navCategory)
-                        <a href="{{ route('content', $navCategory->slug) }}" class="shrink-0 rounded-md px-3 py-1.5 font-medium text-brand-900/80 transition hover:bg-brand-900/10 hover:text-brand-900">{{ $navCategory->title }}</a>
+                        @php($children = $navCategory->children->where('is_active', true))
+                        <div class="nav-item shrink-0">
+                            <a href="{{ route('content', $navCategory->slug) }}" class="flex items-center gap-1 rounded-md px-3 py-1.5 font-medium text-brand-900/80 transition hover:bg-brand-900/10 hover:text-brand-900" @if ($children->isNotEmpty()) aria-haspopup="true" @endif>
+                                {{ $navCategory->navigationLabel() }}
+                                @if ($children->isNotEmpty())
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-caret h-3 w-3 transition-transform" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                                @endif
+                            </a>
+                            @if ($children->isNotEmpty())
+                                <div class="nav-dropdown">
+                                    <ul class="nav-dropdown-panel">
+                                        @foreach ($children as $child)
+                                            <li><a href="{{ route('content', $child->slug) }}">{{ $child->title }}</a></li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+                        </div>
                     @endforeach
                     @if ($navPostCategory ?? null)
                         <a href="{{ route('content', $navPostCategory->slug) }}" class="shrink-0 rounded-md px-3 py-1.5 font-bold transition hover:bg-brand-900/10">وبلاگ</a>

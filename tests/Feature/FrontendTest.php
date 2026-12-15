@@ -24,6 +24,7 @@ class FrontendTest extends TestCase
         Setting::set('site_description', 'تجهیزات برق صنعتی');
 
         $category = Category::factory()->create(['title' => 'گلند کابل', 'slug' => 'گلند-کابل']);
+        $childCategory = Category::factory()->create(['title' => 'گلند کابل فلزی', 'slug' => 'گلند-کابل-فلزی', 'parent_id' => $category->id]);
         $brand = Brand::factory()->create(['title' => 'تهران باکس']);
         $product = Product::factory()->create([
             'title' => 'گلند فلزی',
@@ -42,7 +43,7 @@ class FrontendTest extends TestCase
         Page::factory()->create(['title' => 'خانه', 'slug' => 'home']);
         Page::factory()->create(['title' => 'درباره ما', 'slug' => 'درباره-ما']);
 
-        $this->get('/')->assertOk()->assertSee('گلند کابل')->assertSee('9305fc9e47bd4aa3bc74614ec80aae7d', false);
+        $this->get('/')->assertOk()->assertSee('گلند کابل')->assertSee($childCategory->title)->assertSee('9305fc9e47bd4aa3bc74614ec80aae7d', false);
 
         $this->get('/shop')->assertOk()->assertSee('گلند فلزی');
         $this->get('/'.rawurlencode($category->slug))->assertOk()->assertSee('گلند فلزی');
