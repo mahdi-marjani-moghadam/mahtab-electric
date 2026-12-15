@@ -73,6 +73,7 @@ class FrontendTest extends TestCase
 
         $this->get('/')
             ->assertOk()
+            ->assertDontSee('شما به عنوان مدیر وارد شده‌اید')
             ->assertSee('ویرایش صفحه اصلی')
             ->assertSee(route('filament.admin.resources.pages.edit', ['record' => $home]), false);
 
