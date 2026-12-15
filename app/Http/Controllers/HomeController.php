@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Support\ContentCache;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,55 +20,54 @@ class HomeController extends Controller
             return redirect()->away(search_url().'?q='.rawurlencode((string) $request->query('s')), 301);
         }
 
-        $homePage = Page::published()->where('slug', 'home')->first();
-        $aboutPage = Page::published()->where('slug', 'درباره-ما')->first();
+        $data = ContentCache::remember('home:data', function (): array {
+            $homePage = Page::published()->where('slug', 'home')->first();
+            $aboutPage = Page::published()->where('slug', 'درباره-ما')->first();
 
-        $categoryLinks = Setting::get('home_category_links');
+            $categoryLinks = Setting::get('home_category_links');
 
-        if ($categoryLinks !== null) {
-            $slugs = json_decode($categoryLinks, true);
-            $slugs = is_array($slugs) ? $slugs : [];
+            if ($categoryLinks !== null) {
+                $slugs = json_decode($categoryLinks, true);
+                $slugs = is_array($slugs) ? $slugs : [];
 
-            $categoriesBySlug = Category::query()
-                ->active()
-                ->withCount(['products' => fn ($query) => $query->published()])
-                ->whereIn('slug', $slugs)
-                ->get()
-                ->keyBy('slug');
+                $categoriesBySlug = Category::query()
+                    ->active()
+                    ->withCount(['products' => fn ($query) => $query->published()])
+                    ->whereIn('slug', $slugs)
+                    ->get()
+                    ->keyBy('slug');
 
-            $categories = collect($slugs)
-                ->map(fn (string $slug) => $categoriesBySlug->get($slug))
-                ->filter()
-                ->values();
-        } else {
-            $categories = Category::navigationRoots()->filter(fn (Category $category): bool => $category->products_count > 0)->values();
-        }
+                $categories = collect($slugs)
+                    ->map(fn (string $slug) => $categoriesBySlug->get($slug))
+                    ->filter()
+                    ->values();
+            } else {
+                $categories = Category::navigationRoots()->filter(fn (Category $category): bool => $category->products_count > 0)->values();
+            }
 
-        $products = Product::query()
-            ->published()
-            ->with(['categories', 'brand'])
-            ->latest('published_at')
-            ->limit(8)
-            ->get();
+            $products = Product::query()
+                ->published()
+                ->with(['categories', 'brand'])
+                ->latest('published_at')
+                ->limit(8)
+                ->get();
 
-        $posts = Post::query()
-            ->published()
-            ->with('category')
-            ->latest('published_at')
-            ->limit(3)
-            ->get();
+            $posts = Post::query()
+                ->published()
+                ->with('category')
+                ->latest('published_at')
+                ->limit(3)
+                ->get();
 
-        return view('home', [
-            'homePage' => $homePage,
-            'aboutPage' => $aboutPage,
-            'categories' => $categories,
-            'products' => $products,
-            'posts' => $posts,
-            'metaTitle' => $homePage?->meta_title ?: setting('site_name', 'الکترومهتاب'),
-            'metaDescription' => $homePage?->meta_description ?: setting('site_description'),
+            return compact('homePage', 'aboutPage', 'categories', 'products', 'posts');
+        });
+
+        return view('home', array_merge($data, [
+            'metaTitle' => $data['homePage']?->meta_title ?: setting('site_name', 'الکترومهتاب'),
+            'metaDescription' => $data['homePage']?->meta_description ?: setting('site_description'),
             'canonical' => home_url(),
-            'editUrl' => $homePage ? route('filament.admin.resources.pages.edit', ['record' => $homePage]) : null,
+            'editUrl' => $data['homePage'] ? route('filament.admin.resources.pages.edit', ['record' => $data['homePage']]) : null,
             'editLabel' => 'ویرایش صفحه اصلی',
-        ]);
+        ]));
     }
 }

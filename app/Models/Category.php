@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ContentCache;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -33,6 +34,23 @@ class Category extends Model
         return $this->hasMany(self::class, 'parent_id')->orderBy('sort_order')->orderBy('title');
     }
 
+    /**
+     * @return array<int, self>
+     */
+    public function ancestorTrail(): array
+    {
+        $trail = [];
+        $ancestor = $this->parent;
+        $guard = 0;
+
+        while ($ancestor && $guard++ < 20) {
+            $trail[] = $ancestor;
+            $ancestor = $ancestor->parent;
+        }
+
+        return array_reverse($trail);
+    }
+
     public function products(): BelongsToMany
     {
         return $this->belongsToMany(Product::class);
@@ -48,20 +66,22 @@ class Category extends Model
      */
     public function descendantAndSelfIds(): array
     {
-        $categories = static::query()->get(['id', 'parent_id']);
-        $ids = [$this->id];
-        $stack = [$this->id];
+        return ContentCache::remember('category:descendants:'.$this->id, function (): array {
+            $categories = static::query()->get(['id', 'parent_id']);
+            $ids = [$this->id];
+            $stack = [$this->id];
 
-        while (($parentId = array_pop($stack)) !== null) {
-            foreach ($categories as $category) {
-                if ((int) $category->parent_id === (int) $parentId && ! in_array($category->id, $ids, true)) {
-                    $ids[] = $category->id;
-                    $stack[] = $category->id;
+            while (($parentId = array_pop($stack)) !== null) {
+                foreach ($categories as $category) {
+                    if ((int) $category->parent_id === (int) $parentId && ! in_array($category->id, $ids, true)) {
+                        $ids[] = $category->id;
+                        $stack[] = $category->id;
+                    }
                 }
             }
-        }
 
-        return $ids;
+            return $ids;
+        });
     }
 
     public function publicUrl(): string
@@ -90,7 +110,7 @@ class Category extends Model
             'روکش-سیم-و-کابل',
         ];
 
-        return static::query()
+        return ContentCache::remember('categories:navigation_roots', fn () => static::query()
             ->active()
             ->when(
                 $rootId,
@@ -105,7 +125,7 @@ class Category extends Model
 
                 return sprintf('%03d-%010d', $index === false ? 999 : $index, $category->sort_order);
             })
-            ->values();
+            ->values());
     }
 
     public function navigationLabel(): string

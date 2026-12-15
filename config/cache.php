@@ -1,5 +1,18 @@
 <?php
 
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\MenuItem;
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\PostCategory;
+use App\Models\Product;
+use App\Models\ProductImage;
+use App\Models\Redirect;
+use App\Models\Setting;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 return [
@@ -131,6 +144,22 @@ return [
     |
     */
 
-    'serializable_classes' => false,
+    'serializable_classes' => [
+        Carbon\Carbon::class,
+        CarbonImmutable::class,
+        Illuminate\Database\Eloquent\Collection::class,
+        Pivot::class,
+        Collection::class,
+        Brand::class,
+        Category::class,
+        MenuItem::class,
+        Page::class,
+        Post::class,
+        PostCategory::class,
+        Product::class,
+        ProductImage::class,
+        Redirect::class,
+        Setting::class,
+    ],
 
 ];

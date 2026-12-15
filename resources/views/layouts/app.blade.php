@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php
         $resolvedTitle = $metaTitle ?? (isset($title) && filled($title) ? $title : setting('site_name', 'الکترومهتاب'));
-        $resolvedDescription = strip_tags((string) ($metaDescription ?? setting('site_description', '')));
+        $resolvedDescription = trim(preg_replace('/\s+/u', ' ', strip_tags((string) ($metaDescription ?? setting('site_description', '')))) ?? '');
         $resolvedCanonical = $canonical ?? url()->current();
         $resolvedOgType = $ogType ?? 'website';
         $resolvedOgImage = $ogImage ?? media_url('2025/06/9305fc9e47bd4aa3bc74614ec80aae7d.w_1920h_514r_k.webp');

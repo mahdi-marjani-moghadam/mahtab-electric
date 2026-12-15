@@ -2,9 +2,20 @@
 
 namespace App\Providers;
 
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\MenuItem;
+use App\Models\Page;
+use App\Models\Post;
 use App\Models\PostCategory;
+use App\Models\Product;
+use App\Models\ProductImage;
+use App\Models\Redirect;
+use App\Models\Setting;
+use App\Support\ContentCache;
 use Filament\Forms\Components\FileUpload;
+use Illuminate\Foundation\Http\Events\RequestHandled;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -40,7 +51,32 @@ class AppServiceProvider extends ServiceProvider
     {
         View::composer('layouts.app', function ($view): void {
             $view->with('menuItems', MenuItem::navigation());
-            $view->with('navPostCategory', PostCategory::query()->first());
+            $view->with('navPostCategory', ContentCache::remember(
+                'post_categories:first',
+                fn () => PostCategory::query()->first(),
+            ));
+        });
+
+        foreach ([
+            Brand::class,
+            Category::class,
+            MenuItem::class,
+            Page::class,
+            Post::class,
+            PostCategory::class,
+            Product::class,
+            ProductImage::class,
+            Redirect::class,
+            Setting::class,
+        ] as $model) {
+            $model::saved(fn () => ContentCache::flush());
+            $model::deleted(fn () => ContentCache::flush());
+        }
+
+        Event::listen(RequestHandled::class, function (RequestHandled $event): void {
+            if (! in_array($event->request->method(), ['GET', 'HEAD', 'OPTIONS'], true) && $event->response->isSuccessful()) {
+                ContentCache::flush();
+            }
         });
 
         FileUpload::configureUsing(function (FileUpload $component): void {

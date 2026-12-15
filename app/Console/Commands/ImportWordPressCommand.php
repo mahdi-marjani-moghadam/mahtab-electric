@@ -13,6 +13,7 @@ use App\Models\ProductImage;
 use App\Models\Redirect;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\ContentCache;
 use App\Support\ElementorTextExtractor;
 use App\Support\RichContent;
 use Illuminate\Console\Command;
@@ -57,6 +58,8 @@ class ImportWordPressCommand extends Command
             $this->importRedirects($source);
             $this->seedSettings($source);
         });
+
+        ContentCache::flush();
 
         $this->table(['Entity', 'Rows'], [
             ['Categories', Category::count()],

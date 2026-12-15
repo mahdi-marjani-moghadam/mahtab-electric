@@ -56,7 +56,16 @@ class FrontendTest extends TestCase
         $this->get('/'.rawurlencode($postCategory->slug).'/')->assertOk()->assertSee('راهنمای خرید گلند');
         $this->get('/'.rawurlencode('درباره-ما').'/')->assertOk()->assertSee('درباره ما');
         $this->get('/search/?q='.rawurlencode('گلند'))->assertOk()->assertSee('گلند فلزی');
-        $this->get('/sitemap.xml')->assertOk()->assertSee(rawurlencode($product->slug), false);
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertSee(url('sitemap-main.xml'), false)
+            ->assertSee(url('sitemap-products.xml'), false)
+            ->assertSee(url('sitemap-categories.xml'), false)
+            ->assertSee(url('sitemap-pages.xml'), false);
+        $this->get('/sitemap-products.xml')->assertOk()->assertSee(rawurlencode($product->slug), false);
+        $this->get('/sitemap-categories.xml')->assertOk()->assertSee(rawurlencode($category->slug), false);
+        $this->get('/sitemap-pages.xml')->assertOk()->assertSee(rawurlencode('درباره-ما'), false);
+        $this->get('/sitemap-main.xml')->assertOk()->assertSee(rawurlencode($post->slug), false)->assertSee(brand_url($brand->slug), false);
         $this->get('/robots.txt')->assertOk();
         $this->get('/not-a-real-page/')->assertNotFound();
     }
@@ -89,6 +98,9 @@ class FrontendTest extends TestCase
             ->assertOk()
             ->assertSee('<h1 class="mb-5 text-2xl font-bold text-slate-900 sm:text-3xl">خرید لوازم برق صنعتی از الکترومهتاب</h1>', false)
             ->assertSee('application/ld+json', false)
+            ->assertSee('"@context":"https://schema.org"', false)
+            ->assertDontSee('__contextArgs', false)
+            ->assertSee('"@type":"WebPage"', false)
             ->assertSee('"@type":"WebSite"', false)
             ->assertSee('"@type":["Organization","LocalBusiness"]', false)
             ->assertDontSee('"@type":"Product"', false)
@@ -98,7 +110,8 @@ class FrontendTest extends TestCase
         $this->get('/'.rawurlencode($product->slug).'/')
             ->assertOk()
             ->assertSee('<title>گلند فلزی | مهتاب الکتریک</title>', false)
-            ->assertSee('"@type":"Product"', false)
+            ->assertDontSee('"@type":"Product"', false)
+            ->assertSee('"@type":"ImageObject"', false)
             ->assertSee('"@type":"BreadcrumbList"', false)
             ->assertSee('property="og:image"', false);
 
@@ -131,6 +144,50 @@ class FrontendTest extends TestCase
         $this->get('/'.rawurlencode('برند').'/'.$brand->slug.'/')
             ->assertOk()
             ->assertSee('"@type":"BreadcrumbList"', false);
+    }
+
+    public function test_category_breadcrumb_includes_all_ancestors(): void
+    {
+        $root = Category::factory()->create(['title' => 'محصولات', 'slug' => 'محصولات']);
+        $parent = Category::factory()->create(['title' => 'لوله فلکسیبل برق', 'slug' => 'لوله-فلکسیبل-برق', 'parent_id' => $root->id]);
+        $child = Category::factory()->create([
+            'title' => 'لوله فلکسیبل روکش دار',
+            'slug' => 'لوله-فلکسیبل-روکش-دار',
+            'parent_id' => $parent->id,
+            'meta_description' => null,
+            'description' => null,
+            'body' => "<p>\n\n   لوله فلکسیبل روکشدار\n\n   محافظ سیم و کابل است.\n</p>",
+        ]);
+
+        $this->get('/'.rawurlencode($child->slug).'/')
+            ->assertOk()
+            ->assertSee('<meta name="description" content="لوله فلکسیبل روکشدار محافظ سیم و کابل است.">', false)
+            ->assertSeeInOrder([
+                '>خانه</a>',
+                '>محصولات</a>',
+                '>لوله فلکسیبل برق</a>',
+                '>لوله فلکسیبل روکش دار</span>',
+            ], false);
+    }
+
+    public function test_content_cache_is_invalidated_when_content_changes(): void
+    {
+        Setting::set('site_name', 'نام اول');
+        Page::factory()->create(['title' => 'خانه', 'slug' => 'home']);
+        $menu = MenuItem::factory()->create(['title' => 'منوی اول', 'url' => '/shop/']);
+
+        $this->get('/')->assertOk()->assertSee('نام اول')->assertSee('منوی اول');
+
+        Setting::set('site_name', 'نام دوم');
+        $menu->update(['title' => 'منوی دوم']);
+
+        $this->get('/')->assertOk()->assertSee('نام دوم')->assertSee('منوی دوم');
+
+        $product = Product::factory()->create(['title' => 'محصول کش‌شده', 'slug' => 'محصول-کش-شده']);
+        $this->get('/'.rawurlencode($product->slug).'/')->assertOk()->assertSee('محصول کش‌شده');
+
+        $product->update(['title' => 'محصول به‌روزرسانی‌شده']);
+        $this->get('/'.rawurlencode($product->slug).'/')->assertOk()->assertSee('محصول به‌روزرسانی‌شده');
     }
 
     public function test_logged_in_admin_sees_edit_buttons_on_frontend_pages(): void

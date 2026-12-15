@@ -11,7 +11,11 @@ Route::get('/shop', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/shop/page/{page}', [CatalogController::class, 'index'])->whereNumber('page')->name('catalog.page');
 Route::get('/search', [CatalogController::class, 'search'])->name('search');
 Route::get('/feed', fn () => redirect('/', 301))->name('feed');
-Route::get('/sitemap.xml', [CatalogController::class, 'sitemap'])->name('sitemap');
+Route::get('/sitemap.xml', [CatalogController::class, 'sitemapIndex'])->name('sitemap');
+Route::get('/sitemap-main.xml', [CatalogController::class, 'sitemapMain'])->name('sitemap.main');
+Route::get('/sitemap-products.xml', [CatalogController::class, 'sitemapProducts'])->name('sitemap.products');
+Route::get('/sitemap-categories.xml', [CatalogController::class, 'sitemapCategories'])->name('sitemap.categories');
+Route::get('/sitemap-pages.xml', [CatalogController::class, 'sitemapPages'])->name('sitemap.pages');
 Route::get('/sitemap_index.xml', fn () => redirect('/sitemap.xml', 301))->name('sitemap.index');
 Route::get('/{sitemap}-sitemap.xml', fn () => redirect('/sitemap.xml', 301))
     ->whereIn('sitemap', ['post', 'page', 'product', 'category', 'product_brand', 'product_cat'])

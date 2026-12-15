@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Product;
+use App\Support\ContentCache;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -28,7 +29,35 @@ class ResolveSlugController extends Controller
             $request->merge(['page' => $page]);
         }
 
-        if (Product::query()->published()->where('slug', $slug)->exists()) {
+        $types = ContentCache::remember('content:slug_types', function (): array {
+            $types = [];
+
+            foreach (Page::query()->published()->pluck('slug') as $itemSlug) {
+                $types[$itemSlug] = 'page';
+            }
+
+            foreach (PostCategory::query()->pluck('slug') as $itemSlug) {
+                $types[$itemSlug] = 'postCategory';
+            }
+
+            foreach (Post::query()->published()->pluck('slug') as $itemSlug) {
+                $types[$itemSlug] = 'post';
+            }
+
+            foreach (Category::query()->active()->pluck('slug') as $itemSlug) {
+                $types[$itemSlug] = 'category';
+            }
+
+            foreach (Product::query()->published()->pluck('slug') as $itemSlug) {
+                $types[$itemSlug] = 'product';
+            }
+
+            return $types;
+        });
+
+        $type = $types[$slug] ?? null;
+
+        if ($type === 'product') {
             if ($page !== null) {
                 return redirect()->to(content_url($slug), 301);
             }
@@ -36,7 +65,7 @@ class ResolveSlugController extends Controller
             return response($catalog->product($slug));
         }
 
-        if (Category::query()->active()->where('slug', $slug)->exists()) {
+        if ($type === 'category') {
             if ($page === 1) {
                 return redirect()->to(content_url($slug), 301);
             }
@@ -44,7 +73,7 @@ class ResolveSlugController extends Controller
             return response($catalog->category($slug));
         }
 
-        if (Post::query()->published()->where('slug', $slug)->exists()) {
+        if ($type === 'post') {
             if ($page !== null) {
                 return redirect()->to(content_url($slug), 301);
             }
@@ -52,7 +81,7 @@ class ResolveSlugController extends Controller
             return response($catalog->post($slug));
         }
 
-        if (PostCategory::query()->where('slug', $slug)->exists()) {
+        if ($type === 'postCategory') {
             if ($page === 1) {
                 return redirect()->to(content_url($slug), 301);
             }
@@ -60,7 +89,7 @@ class ResolveSlugController extends Controller
             return response($catalog->postCategory($slug));
         }
 
-        if (Page::query()->published()->where('slug', $slug)->exists()) {
+        if ($type === 'page') {
             if ($page !== null) {
                 return redirect()->to(content_url($slug), 301);
             }

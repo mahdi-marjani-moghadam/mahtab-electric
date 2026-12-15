@@ -8,10 +8,12 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Product;
+use App\Support\ContentCache;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
 class CatalogController extends Controller
@@ -56,7 +58,8 @@ class CatalogController extends Controller
 
     public function brand(string $slug, ?int $page = null): View|RedirectResponse
     {
-        $brand = Brand::query()->where('slug', rawurldecode($slug))->firstOrFail();
+        $brandSlug = rawurldecode($slug);
+        $brand = ContentCache::remember('brand:'.$brandSlug, fn () => Brand::query()->where('slug', $brandSlug)->firstOrFail());
 
         if ($page !== null) {
             if ($page < 1) {
@@ -99,7 +102,8 @@ class CatalogController extends Controller
 
     public function category(string $slug): View
     {
-        $category = Category::query()->active()->where('slug', rawurldecode($slug))->firstOrFail();
+        $categorySlug = rawurldecode($slug);
+        $category = ContentCache::remember('category:'.$categorySlug, fn () => Category::query()->active()->where('slug', $categorySlug)->firstOrFail());
 
         $categoryIds = $category->descendantAndSelfIds();
 
@@ -130,11 +134,12 @@ class CatalogController extends Controller
 
     public function product(string $slug): View
     {
-        $product = Product::query()
+        $productSlug = rawurldecode($slug);
+        $product = ContentCache::remember('product:'.$productSlug, fn () => Product::query()
             ->published()
             ->with(['categories', 'brand', 'images'])
-            ->where('slug', rawurldecode($slug))
-            ->firstOrFail();
+            ->where('slug', $productSlug)
+            ->firstOrFail());
 
         $product->increment('views');
 
@@ -172,11 +177,12 @@ class CatalogController extends Controller
 
     public function post(string $slug): View
     {
-        $post = Post::query()
+        $postSlug = rawurldecode($slug);
+        $post = ContentCache::remember('post:'.$postSlug, fn () => Post::query()
             ->published()
             ->with('category')
-            ->where('slug', rawurldecode($slug))
-            ->firstOrFail();
+            ->where('slug', $postSlug)
+            ->firstOrFail());
 
         $post->increment('views');
 
@@ -204,7 +210,8 @@ class CatalogController extends Controller
 
     public function postCategory(string $slug): View
     {
-        $postCategory = PostCategory::query()->where('slug', rawurldecode($slug))->firstOrFail();
+        $postCategorySlug = rawurldecode($slug);
+        $postCategory = ContentCache::remember('post_category:'.$postCategorySlug, fn () => PostCategory::query()->where('slug', $postCategorySlug)->firstOrFail());
 
         $posts = Post::query()
             ->published()
@@ -235,7 +242,8 @@ class CatalogController extends Controller
 
     public function page(string $slug): View
     {
-        $page = Page::query()->published()->where('slug', rawurldecode($slug))->firstOrFail();
+        $pageSlug = rawurldecode($slug);
+        $page = ContentCache::remember('page:'.$pageSlug, fn () => Page::query()->published()->where('slug', $pageSlug)->firstOrFail());
 
         return view('catalog.page', [
             'seoPage' => 'page',
@@ -294,41 +302,81 @@ class CatalogController extends Controller
         ]);
     }
 
-    public function sitemap()
+    public function sitemapIndex(): Response
     {
-        $urls = collect();
+        $xml = ContentCache::remember('sitemap:index', function (): string {
+            $sitemaps = collect([
+                ['loc' => url('sitemap-main.xml'), 'lastmod' => now()],
+                ['loc' => url('sitemap-products.xml'), 'lastmod' => now()],
+                ['loc' => url('sitemap-categories.xml'), 'lastmod' => now()],
+                ['loc' => url('sitemap-pages.xml'), 'lastmod' => now()],
+            ]);
 
-        $urls->push(['loc' => home_url(), 'lastmod' => now()]);
+            return view('sitemap-index', ['sitemaps' => $sitemaps])->render();
+        });
 
-        foreach (Product::query()->published()->get(['slug', 'updated_at']) as $product) {
-            $urls->push(['loc' => content_url($product->slug), 'lastmod' => $product->updated_at]);
-        }
+        return response($xml)->header('Content-Type', 'application/xml');
+    }
 
-        foreach (Category::query()->active()->get(['slug', 'updated_at']) as $category) {
-            $urls->push(['loc' => content_url($category->slug), 'lastmod' => $category->updated_at]);
-        }
+    public function sitemapMain(): Response
+    {
+        return $this->sitemapResponse('main', function (): array {
+            $urls = [
+                ['loc' => home_url(), 'lastmod' => now()],
+                ['loc' => shop_url(), 'lastmod' => now()],
+            ];
 
-        foreach (Brand::query()->get(['slug', 'updated_at']) as $brand) {
-            $urls->push(['loc' => brand_url($brand->slug), 'lastmod' => $brand->updated_at]);
-        }
+            foreach (Post::query()->published()->get(['slug', 'updated_at']) as $post) {
+                $urls[] = ['loc' => content_url($post->slug), 'lastmod' => $post->updated_at];
+            }
 
-        foreach (Post::query()->published()->get(['slug', 'updated_at']) as $post) {
-            $urls->push(['loc' => content_url($post->slug), 'lastmod' => $post->updated_at]);
-        }
+            foreach (PostCategory::query()->get(['slug', 'updated_at']) as $category) {
+                $urls[] = ['loc' => content_url($category->slug), 'lastmod' => $category->updated_at];
+            }
 
-        foreach (PostCategory::query()->get(['slug', 'updated_at']) as $category) {
-            $urls->push(['loc' => content_url($category->slug), 'lastmod' => $category->updated_at]);
-        }
+            foreach (Brand::query()->get(['slug', 'updated_at']) as $brand) {
+                $urls[] = ['loc' => brand_url($brand->slug), 'lastmod' => $brand->updated_at];
+            }
 
-        foreach (Page::query()->published()->where('slug', '!=', 'home')->get(['slug', 'updated_at']) as $page) {
-            $urls->push(['loc' => content_url($page->slug), 'lastmod' => $page->updated_at]);
-        }
+            return $urls;
+        });
+    }
 
-        $urls->push(['loc' => shop_url(), 'lastmod' => now()]);
+    public function sitemapProducts(): Response
+    {
+        return $this->sitemapResponse('products', function (): array {
+            return Product::query()->published()->get(['slug', 'updated_at'])
+                ->map(fn (Product $product): array => ['loc' => content_url($product->slug), 'lastmod' => $product->updated_at])
+                ->all();
+        });
+    }
 
-        return response()
-            ->view('sitemap', ['urls' => $urls])
-            ->header('Content-Type', 'application/xml');
+    public function sitemapCategories(): Response
+    {
+        return $this->sitemapResponse('categories', function (): array {
+            return Category::query()->active()->get(['slug', 'updated_at'])
+                ->map(fn (Category $category): array => ['loc' => content_url($category->slug), 'lastmod' => $category->updated_at])
+                ->all();
+        });
+    }
+
+    public function sitemapPages(): Response
+    {
+        return $this->sitemapResponse('pages', function (): array {
+            return Page::query()->published()->where('slug', '!=', 'home')->get(['slug', 'updated_at'])
+                ->map(fn (Page $page): array => ['loc' => content_url($page->slug), 'lastmod' => $page->updated_at])
+                ->all();
+        });
+    }
+
+    /**
+     * @param  callable(): array<int, array{loc: string, lastmod?: mixed}>  $collect
+     */
+    private function sitemapResponse(string $name, callable $collect): Response
+    {
+        $xml = ContentCache::remember('sitemap:'.$name, fn (): string => view('sitemap', ['urls' => $collect()])->render());
+
+        return response($xml)->header('Content-Type', 'application/xml');
     }
 
     /**

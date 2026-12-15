@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Redirect;
+use App\Support\ContentCache;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,7 +22,9 @@ class HandleRedirects
             return $next($request);
         }
 
-        $redirect = Redirect::query()->where('from_path', $path)->first();
+        $redirects = ContentCache::remember('redirects:map', fn () => Redirect::query()->get()->keyBy('from_path'));
+
+        $redirect = $redirects->get($path);
 
         if (! $redirect) {
             return $next($request);

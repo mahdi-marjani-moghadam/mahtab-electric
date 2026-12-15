@@ -4,9 +4,11 @@
     <div class="mx-auto max-w-7xl px-4 py-8">
         <nav class="mb-6 flex flex-wrap items-center gap-2 text-xs text-slate-500">
             <a href="{{ home_url() }}" class="hover:text-brand-700">خانه</a>
-            <span>/</span>
-            <a href="{{ shop_url() }}" class="hover:text-brand-700">فروشگاه</a>
             @if ($primaryCategory = $product->primaryCategory())
+                @foreach ($primaryCategory->ancestorTrail() as $ancestor)
+                    <span>/</span>
+                    <a href="{{ content_url($ancestor->slug) }}" class="hover:text-brand-700">{{ $ancestor->title }}</a>
+                @endforeach
                 <span>/</span>
                 <a href="{{ content_url($primaryCategory->slug) }}" class="hover:text-brand-700">{{ $primaryCategory->title }}</a>
             @endif

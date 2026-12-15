@@ -4,6 +4,7 @@ namespace App\Filament\Resources\MenuItems\Pages;
 
 use App\Filament\Resources\MenuItems\MenuItemResource;
 use App\Models\MenuItem;
+use App\Support\ContentCache;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
@@ -66,6 +67,8 @@ class ListMenuItems extends ListRecords
                     ->update(['sort_order' => $index + 1]);
             }
         });
+
+        ContentCache::flush();
     }
 
     /**
@@ -83,6 +86,8 @@ class ListMenuItems extends ListRecords
                     ->update(['sort_order' => $index + 1]);
             }
         });
+
+        ContentCache::flush();
     }
 
     public function deleteMenuItem(int $id): void

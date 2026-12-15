@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ContentCache;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -39,13 +40,13 @@ class MenuItem extends Model
      */
     public static function navigation(): Collection
     {
-        return static::query()
+        return ContentCache::remember('menu:navigation', fn (): Collection => static::query()
             ->active()
             ->whereNull('parent_id')
             ->with(['children' => fn ($query) => $query->where('is_active', true)])
             ->orderBy('sort_order')
             ->orderBy('id')
-            ->get();
+            ->get());
     }
 
     public function link(): string
