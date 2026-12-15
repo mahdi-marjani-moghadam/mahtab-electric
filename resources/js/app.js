@@ -74,3 +74,26 @@ document.querySelectorAll('[data-slider]').forEach((slider) => {
     show(0);
     start();
 });
+
+document.querySelectorAll('[data-mobile-menu-toggle]').forEach((toggle) => {
+    const menu = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
+
+    if (!menu) {
+        return;
+    }
+
+    const setOpen = (open) => {
+        menu.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'بستن منو' : 'باز کردن منو');
+    };
+
+    toggle.addEventListener('click', () => setOpen(menu.classList.contains('hidden')));
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !menu.classList.contains('hidden')) {
+            setOpen(false);
+            toggle.focus();
+        }
+    });
+});

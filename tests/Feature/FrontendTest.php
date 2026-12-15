@@ -43,7 +43,7 @@ class FrontendTest extends TestCase
         Page::factory()->create(['title' => 'خانه', 'slug' => 'home']);
         Page::factory()->create(['title' => 'درباره ما', 'slug' => 'درباره-ما']);
 
-        $this->get('/')->assertOk()->assertSee('گلند کابل')->assertSee($childCategory->title)->assertSee('9305fc9e47bd4aa3bc74614ec80aae7d', false);
+        $this->get('/')->assertOk()->assertSee('گلند کابل')->assertSee($childCategory->title)->assertSee('9305fc9e47bd4aa3bc74614ec80aae7d', false)->assertSee('aria-controls="mobile-menu"', false);
 
         $this->get('/shop')->assertOk()->assertSee('گلند فلزی');
         $this->get('/'.rawurlencode($category->slug))->assertOk()->assertSee('گلند فلزی');

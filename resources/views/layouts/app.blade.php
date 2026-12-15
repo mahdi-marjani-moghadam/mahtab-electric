@@ -22,18 +22,22 @@
         <div class="bg-brand-700 text-white">
             <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
                 <a href="{{ route('home') }}" class="flex shrink-0 items-center" aria-label="{{ setting('site_name', 'الکترومهتاب') }}">
-                    <img src="{{ media_url('2025/01/لوگو-الکترومهتاب.webp') }}" alt="{{ setting('site_name', 'الکترومهتاب') }}" class="h-9 w-auto mix-blend-lighten sm:h-10">
+                    <img src="{{ media_url('2025/01/لوگو-الکترومهتاب.webp') }}" alt="{{ setting('site_name', 'الکترومهتاب') }}" class="h-8 w-auto mix-blend-lighten sm:h-10">
                 </a>
                 <div class="flex items-center gap-1 sm:gap-2">
                     <a href="{{ route('content', 'درباره-ما') }}" class="hidden rounded-md px-3 py-2 text-sm text-white/90 transition hover:bg-white/10 hover:text-accent-400 sm:inline-flex">درباره ما</a>
                     <a href="{{ route('content', 'تماس-با-ما') }}" class="hidden rounded-md px-3 py-2 text-sm text-white/90 transition hover:bg-white/10 hover:text-accent-400 sm:inline-flex">تماس با ما</a>
                     <a href="tel:{{ setting('mobile', setting('phone', '')) }}" class="inline-flex items-center rounded-md bg-accent-500 px-3 py-2 text-xs font-bold text-brand-900 transition hover:bg-accent-400 sm:px-4 sm:text-sm" dir="ltr">{{ setting('mobile', setting('phone', '')) }}</a>
-                    <a href="{{ route('catalog.index') }}" class="rounded-md border border-white/20 px-3 py-2 text-xs font-medium text-white transition hover:border-accent-400 hover:text-accent-400 sm:text-sm">فروشگاه</a>
+                    <a href="{{ route('catalog.index') }}" class="hidden rounded-md border border-white/20 px-3 py-2 text-xs font-medium text-white transition hover:border-accent-400 hover:text-accent-400 sm:inline-flex sm:text-sm">فروشگاه</a>
+                    <button type="button" data-mobile-menu-toggle aria-controls="mobile-menu" aria-expanded="false" aria-label="باز کردن منو" class="inline-flex items-center justify-center rounded-md border border-white/25 bg-white/10 p-2 text-white transition hover:bg-white/20 lg:hidden">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="menu-open-icon h-5 w-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5"/></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="menu-close-icon h-5 w-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 </div>
             </div>
         </div>
 
-        <div class="bg-accent-500 text-brand-900">
+        <div class="hidden bg-accent-500 text-brand-900 lg:block">
             <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2">
                 <nav class="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-sm hide-scrollbar lg:flex-wrap lg:overflow-visible">
                     <a href="{{ route('home') }}" class="shrink-0 rounded-md px-3 py-1.5 font-bold transition hover:bg-brand-900/10">خانه</a>
@@ -67,6 +71,47 @@
                     <input type="search" name="q" value="{{ request('q') }}" placeholder="جستجوی محصول..." class="h-9 w-full rounded-r-lg border border-transparent bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:ring-2 focus:ring-brand-900/20">
                     <button type="submit" class="h-9 rounded-l-lg bg-brand-900 px-3 text-sm font-medium text-white transition hover:bg-brand-800">جستجو</button>
                 </form>
+            </div>
+        </div>
+
+        <div id="mobile-menu" data-mobile-menu class="absolute inset-x-0 top-full z-50 hidden max-h-[calc(100vh-4rem)] overflow-y-auto border-t-4 border-accent-500 bg-white shadow-2xl lg:hidden">
+            <div class="mx-auto max-w-7xl px-4 py-4">
+                <form action="{{ route('search') }}" method="GET" class="mb-4 flex items-center">
+                    <input type="search" name="q" value="{{ request('q') }}" placeholder="جستجوی محصول..." class="h-10 w-full rounded-r-xl border border-brand-200 bg-brand-50 px-4 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-brand-400 focus:bg-white">
+                    <button type="submit" class="h-10 shrink-0 rounded-l-xl bg-brand-900 px-4 text-sm font-medium text-white transition hover:bg-brand-800">جستجو</button>
+                </form>
+                <nav class="divide-y divide-brand-100 text-sm">
+                    <a href="{{ route('home') }}" class="block py-3 font-bold text-brand-900">خانه</a>
+                    @foreach ($navCategories ?? [] as $navCategory)
+                        @php($children = $navCategory->children->where('is_active', true))
+                        @if ($children->isNotEmpty())
+                            <details class="group">
+                                <summary class="flex cursor-pointer list-none items-center justify-between py-3 font-medium text-brand-800 [&::-webkit-details-marker]:hidden">
+                                    <span>{{ $navCategory->navigationLabel() }}</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4 text-brand-500 transition-transform group-open:rotate-180" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                                </summary>
+                                <div class="mb-2 space-y-0.5 rounded-xl bg-brand-50 p-2">
+                                    <a href="{{ route('content', $navCategory->slug) }}" class="block rounded-lg bg-white px-3 py-2 text-xs font-bold text-brand-900">همه {{ $navCategory->navigationLabel() }}</a>
+                                    @foreach ($children as $child)
+                                        <a href="{{ route('content', $child->slug) }}" class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition hover:bg-white hover:text-brand-900">{{ $child->title }}</a>
+                                    @endforeach
+                                </div>
+                            </details>
+                        @else
+                            <a href="{{ route('content', $navCategory->slug) }}" class="block py-3 font-medium text-brand-800">{{ $navCategory->navigationLabel() }}</a>
+                        @endif
+                    @endforeach
+                    @if ($navPostCategory ?? null)
+                        <a href="{{ route('content', $navPostCategory->slug) }}" class="block py-3 font-bold text-brand-900">وبلاگ</a>
+                    @endif
+                    <a href="{{ route('content', 'درباره-ما') }}" class="block py-3 font-medium text-brand-800">درباره ما</a>
+                    <a href="{{ route('content', 'تماس-با-ما') }}" class="block py-3 font-medium text-brand-800">تماس با ما</a>
+                    <a href="{{ route('catalog.index') }}" class="block py-3 font-medium text-brand-800">فروشگاه</a>
+                </nav>
+                <div class="mt-4 grid grid-cols-2 gap-2">
+                    <a href="tel:{{ setting('mobile', setting('phone', '')) }}" class="rounded-xl bg-accent-500 px-4 py-3 text-center text-sm font-bold text-brand-900 transition hover:bg-accent-400" dir="ltr">{{ setting('mobile', setting('phone', '')) }}</a>
+                    <a href="tel:{{ setting('phone', '') }}" class="rounded-xl border border-brand-200 px-4 py-3 text-center text-sm font-bold text-brand-800 transition hover:border-brand-300" dir="ltr">{{ setting('phone', '') }}</a>
+                </div>
             </div>
         </div>
     </header>

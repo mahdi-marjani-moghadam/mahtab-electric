@@ -219,6 +219,23 @@
     transform: rotate(180deg);
 }
 
+.menu-open-icon,
+.menu-close-icon {
+    display: block;
+}
+
+.menu-close-icon {
+    display: none;
+}
+
+[data-mobile-menu-toggle][aria-expanded='true'] .menu-open-icon {
+    display: none;
+}
+
+[data-mobile-menu-toggle][aria-expanded='true'] .menu-close-icon {
+    display: block;
+}
+
 .nav-dropdown {
     display: none;
 }
