@@ -7,11 +7,17 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(Request $request): View|RedirectResponse
     {
+        if ($request->filled('s')) {
+            return redirect()->route('search', ['q' => (string) $request->query('s')], 301);
+        }
+
         $homePage = Page::published()->where('slug', 'home')->first();
         $aboutPage = Page::published()->where('slug', 'درباره-ما')->first();
 
@@ -39,6 +45,7 @@ class HomeController extends Controller
             'posts' => $posts,
             'metaTitle' => $homePage?->meta_title ?: setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $homePage?->meta_description ?: setting('site_description'),
+            'canonical' => url('/'),
             'editUrl' => $homePage ? route('filament.admin.resources.pages.edit', ['record' => $homePage]) : null,
             'editLabel' => 'ویرایش صفحه اصلی',
         ]);

@@ -25,10 +25,10 @@
                     <img src="{{ media_url('2025/01/لوگو-الکترومهتاب.webp') }}" alt="{{ setting('site_name', 'الکترومهتاب') }}" class="h-8 w-auto mix-blend-lighten sm:h-10">
                 </a>
                 <div class="flex items-center gap-1 sm:gap-2">
-                    <a href="{{ route('content', 'درباره-ما') }}" class="hidden rounded-md px-3 py-2 text-sm text-white/90 transition hover:bg-white/10 hover:text-accent-400 sm:inline-flex">درباره ما</a>
-                    <a href="{{ route('content', 'تماس-با-ما') }}" class="hidden rounded-md px-3 py-2 text-sm text-white/90 transition hover:bg-white/10 hover:text-accent-400 sm:inline-flex">تماس با ما</a>
+                    <a href="{{ content_url('درباره-ما') }}" class="hidden rounded-md px-3 py-2 text-sm text-white/90 transition hover:bg-white/10 hover:text-accent-400 sm:inline-flex">درباره ما</a>
+                    <a href="{{ content_url('تماس-با-ما') }}" class="hidden rounded-md px-3 py-2 text-sm text-white/90 transition hover:bg-white/10 hover:text-accent-400 sm:inline-flex">تماس با ما</a>
                     <a href="tel:{{ setting('mobile', setting('phone', '')) }}" class="inline-flex items-center rounded-md bg-accent-500 px-3 py-2 text-xs font-bold text-brand-900 transition hover:bg-accent-400 sm:px-4 sm:text-sm" dir="ltr">{{ setting('mobile', setting('phone', '')) }}</a>
-                    <a href="{{ route('catalog.index') }}" class="hidden rounded-md border border-white/20 px-3 py-2 text-xs font-medium text-white transition hover:border-accent-400 hover:text-accent-400 sm:inline-flex sm:text-sm">فروشگاه</a>
+                    <a href="{{ shop_url() }}" class="hidden rounded-md border border-white/20 px-3 py-2 text-xs font-medium text-white transition hover:border-accent-400 hover:text-accent-400 sm:inline-flex sm:text-sm">فروشگاه</a>
                     <button type="button" data-mobile-menu-toggle aria-controls="mobile-menu" aria-expanded="false" aria-label="باز کردن منو" class="inline-flex items-center justify-center rounded-md border border-white/25 bg-white/10 p-2 text-white transition hover:bg-white/20 lg:hidden">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="menu-open-icon h-5 w-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5"/></svg>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="menu-close-icon h-5 w-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -44,7 +44,7 @@
                     @foreach ($navCategories ?? [] as $navCategory)
                         @php($children = $navCategory->children->where('is_active', true))
                         <div class="nav-item shrink-0">
-                            <a href="{{ route('content', $navCategory->slug) }}" class="flex items-center gap-1 rounded-md px-3 py-1.5 font-medium text-brand-900/80 transition hover:bg-brand-900/10 hover:text-brand-900" @if ($children->isNotEmpty()) aria-haspopup="true" @endif>
+                            <a href="{{ content_url($navCategory->slug) }}" class="flex items-center gap-1 rounded-md px-3 py-1.5 font-medium text-brand-900/80 transition hover:bg-brand-900/10 hover:text-brand-900" @if ($children->isNotEmpty()) aria-haspopup="true" @endif>
                                 {{ $navCategory->navigationLabel() }}
                                 @if ($children->isNotEmpty())
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-caret h-3 w-3 transition-transform" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
@@ -54,7 +54,7 @@
                                 <div class="nav-dropdown">
                                     <ul class="nav-dropdown-panel">
                                         @foreach ($children as $child)
-                                            <li><a href="{{ route('content', $child->slug) }}">{{ $child->title }}</a></li>
+                                            <li><a href="{{ content_url($child->slug) }}">{{ $child->title }}</a></li>
                                         @endforeach
                                     </ul>
                                 </div>
@@ -62,10 +62,10 @@
                         </div>
                     @endforeach
                     @if ($navPostCategory ?? null)
-                        <a href="{{ route('content', $navPostCategory->slug) }}" class="shrink-0 rounded-md px-3 py-1.5 font-bold transition hover:bg-brand-900/10">وبلاگ</a>
+                        <a href="{{ content_url($navPostCategory->slug) }}" class="shrink-0 rounded-md px-3 py-1.5 font-bold transition hover:bg-brand-900/10">وبلاگ</a>
                     @endif
-                    <a href="{{ route('content', 'درباره-ما') }}" class="shrink-0 rounded-md px-3 py-1.5 font-medium text-brand-900/80 transition hover:bg-brand-900/10 hover:text-brand-900 sm:hidden">درباره ما</a>
-                    <a href="{{ route('content', 'تماس-با-ما') }}" class="shrink-0 rounded-md px-3 py-1.5 font-medium text-brand-900/80 transition hover:bg-brand-900/10 hover:text-brand-900 sm:hidden">تماس با ما</a>
+                    <a href="{{ content_url('درباره-ما') }}" class="shrink-0 rounded-md px-3 py-1.5 font-medium text-brand-900/80 transition hover:bg-brand-900/10 hover:text-brand-900 sm:hidden">درباره ما</a>
+                    <a href="{{ content_url('تماس-با-ما') }}" class="shrink-0 rounded-md px-3 py-1.5 font-medium text-brand-900/80 transition hover:bg-brand-900/10 hover:text-brand-900 sm:hidden">تماس با ما</a>
                 </nav>
                 <form action="{{ route('search') }}" method="GET" class="hidden w-48 shrink-0 items-center md:flex lg:w-56">
                     <input type="search" name="q" value="{{ request('q') }}" placeholder="جستجوی محصول..." class="h-9 w-full rounded-r-lg border border-transparent bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:ring-2 focus:ring-brand-900/20">
@@ -91,22 +91,22 @@
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4 text-brand-500 transition-transform group-open:rotate-180" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
                                 </summary>
                                 <div class="mb-2 space-y-0.5 rounded-xl bg-brand-50 p-2">
-                                    <a href="{{ route('content', $navCategory->slug) }}" class="block rounded-lg bg-white px-3 py-2 text-xs font-bold text-brand-900">همه {{ $navCategory->navigationLabel() }}</a>
+                                    <a href="{{ content_url($navCategory->slug) }}" class="block rounded-lg bg-white px-3 py-2 text-xs font-bold text-brand-900">همه {{ $navCategory->navigationLabel() }}</a>
                                     @foreach ($children as $child)
-                                        <a href="{{ route('content', $child->slug) }}" class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition hover:bg-white hover:text-brand-900">{{ $child->title }}</a>
+                                        <a href="{{ content_url($child->slug) }}" class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition hover:bg-white hover:text-brand-900">{{ $child->title }}</a>
                                     @endforeach
                                 </div>
                             </details>
                         @else
-                            <a href="{{ route('content', $navCategory->slug) }}" class="block py-3 font-medium text-brand-800">{{ $navCategory->navigationLabel() }}</a>
+                            <a href="{{ content_url($navCategory->slug) }}" class="block py-3 font-medium text-brand-800">{{ $navCategory->navigationLabel() }}</a>
                         @endif
                     @endforeach
                     @if ($navPostCategory ?? null)
-                        <a href="{{ route('content', $navPostCategory->slug) }}" class="block py-3 font-bold text-brand-900">وبلاگ</a>
+                        <a href="{{ content_url($navPostCategory->slug) }}" class="block py-3 font-bold text-brand-900">وبلاگ</a>
                     @endif
-                    <a href="{{ route('content', 'درباره-ما') }}" class="block py-3 font-medium text-brand-800">درباره ما</a>
-                    <a href="{{ route('content', 'تماس-با-ما') }}" class="block py-3 font-medium text-brand-800">تماس با ما</a>
-                    <a href="{{ route('catalog.index') }}" class="block py-3 font-medium text-brand-800">فروشگاه</a>
+                    <a href="{{ content_url('درباره-ما') }}" class="block py-3 font-medium text-brand-800">درباره ما</a>
+                    <a href="{{ content_url('تماس-با-ما') }}" class="block py-3 font-medium text-brand-800">تماس با ما</a>
+                    <a href="{{ shop_url() }}" class="block py-3 font-medium text-brand-800">فروشگاه</a>
                 </nav>
                 <div class="mt-4 grid grid-cols-2 gap-2">
                     <a href="tel:{{ setting('mobile', setting('phone', '')) }}" class="rounded-xl bg-accent-500 px-4 py-3 text-center text-sm font-bold text-brand-900 transition hover:bg-accent-400" dir="ltr">{{ setting('mobile', setting('phone', '')) }}</a>
@@ -154,12 +154,12 @@
                 <h3 class="mb-3 text-sm font-bold text-white">دسترسی سریع</h3>
                 <ul class="space-y-2 text-sm text-slate-400">
                     <li><a href="{{ route('home') }}" class="transition hover:text-white">خانه</a></li>
-                    <li><a href="{{ route('catalog.index') }}" class="transition hover:text-white">فروشگاه</a></li>
+                    <li><a href="{{ shop_url() }}" class="transition hover:text-white">فروشگاه</a></li>
                     @if ($navPostCategory ?? null)
-                        <li><a href="{{ route('content', $navPostCategory->slug) }}" class="transition hover:text-white">وبلاگ</a></li>
+                        <li><a href="{{ content_url($navPostCategory->slug) }}" class="transition hover:text-white">وبلاگ</a></li>
                     @endif
-                    <li><a href="{{ route('content', 'درباره-ما') }}" class="transition hover:text-white">درباره ما</a></li>
-                    <li><a href="{{ route('content', 'تماس-با-ما') }}" class="transition hover:text-white">تماس با ما</a></li>
+                    <li><a href="{{ content_url('درباره-ما') }}" class="transition hover:text-white">درباره ما</a></li>
+                    <li><a href="{{ content_url('تماس-با-ما') }}" class="transition hover:text-white">تماس با ما</a></li>
                 </ul>
             </div>
             <div>

@@ -24,7 +24,7 @@
                     @include('partials.post-card', ['post' => $post])
                 @endforeach
             </div>
-            <div class="mt-8">{{ $posts->links() }}</div>
+            <div class="mt-8">{{ $posts->links('partials.pagination', ['paginationUrl' => $paginationUrl]) }}</div>
         @endif
     </div>
 @endsection

@@ -12,12 +12,16 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ResolveSlugController extends Controller
 {
-    public function __invoke(Request $request, CatalogController $catalog, string $slug): Response
+    public function __invoke(Request $request, CatalogController $catalog, string $slug, ?int $page = null): Response
     {
         $slug = rawurldecode($slug);
 
         if (blank($slug) || str_contains($slug, '/')) {
             abort(404);
+        }
+
+        if ($page !== null) {
+            $request->merge(['page' => $page]);
         }
 
         if (Product::query()->published()->where('slug', $slug)->exists()) {

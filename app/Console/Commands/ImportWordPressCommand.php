@@ -388,6 +388,10 @@ class ImportWordPressCommand extends Command
             $to = $this->normalizeTarget((string) $row->action_data);
 
             if ($from === '' || $to === '' || $this->samePath($from, $to)) {
+                $to = $to === '' ? '' : $this->legacyFallbackPath($from, '', $to);
+            }
+
+            if ($from === '' || $to === '' || $this->samePath($from, $to)) {
                 continue;
             }
 
@@ -429,6 +433,101 @@ class ImportWordPressCommand extends Command
                 );
             }
         }
+
+        $this->importLegacyRedirects($source);
+    }
+
+    private function importLegacyRedirects(string $source): void
+    {
+        $this->addLegacyRedirect('/'.rawurldecode('خانه'), '/');
+
+        $tags = DB::connection($source)
+            ->table('wp_terms as t')
+            ->join('wp_term_taxonomy as tt', 'tt.term_id', '=', 't.term_id')
+            ->where('tt.taxonomy', 'product_tag')
+            ->get(['t.term_id', 'tt.term_taxonomy_id', 't.slug']);
+
+        foreach ($tags as $tag) {
+            $old = $this->decodeSlug((string) $tag->slug);
+
+            $productWpId = DB::connection($source)
+                ->table('wp_term_relationships')
+                ->where('term_taxonomy_id', $tag->term_taxonomy_id)
+                ->value('object_id');
+
+            $targetSlug = $productWpId
+                ? Product::query()->where('wp_id', (int) $productWpId)->value('slug')
+                : null;
+
+            $to = $targetSlug ? '/'.$targetSlug : '/shop';
+
+            $this->addLegacyRedirect('/'.$old, $to);
+            $this->addLegacyRedirect('/product-tag/'.$old, $to);
+        }
+
+        $rows = DB::connection($source)
+            ->table('wp_postmeta as pm')
+            ->join('wp_posts as p', 'p.ID', '=', 'pm.post_id')
+            ->where('pm.meta_key', '_wp_old_slug')
+            ->whereIn('p.post_type', ['product', 'post', 'page'])
+            ->get(['p.ID', 'p.post_type', 'p.post_status', 'pm.meta_value']);
+
+        foreach ($rows as $row) {
+            $old = rawurldecode(trim((string) $row->meta_value, '/'));
+
+            if ($old === '' || str_contains($old, '__trashed')) {
+                continue;
+            }
+
+            $slug = match ($row->post_type) {
+                'product' => Product::query()->where('wp_id', (int) $row->ID)->value('slug'),
+                'post' => Post::query()->where('wp_id', (int) $row->ID)->value('slug'),
+                'page' => Page::query()->where('wp_id', (int) $row->ID)->value('slug'),
+                default => null,
+            };
+
+            $to = $slug ? '/'.$slug : $this->legacyFallbackPath('/'.$old, (string) $row->post_type);
+
+            $this->addLegacyRedirect('/'.$old, $to);
+        }
+    }
+
+    private function addLegacyRedirect(string $from, string $to): void
+    {
+        $from = $this->normalizePath($from);
+        $to = $to === '/' ? '/' : $this->normalizePath($to);
+
+        if ($from === '' || $from === '/' || $to === '' || $this->samePath($from, $to)) {
+            return;
+        }
+
+        Redirect::query()->firstOrCreate(
+            ['from_path' => $from],
+            ['to_path' => $to, 'status_code' => 301],
+        );
+    }
+
+    private function legacyFallbackPath(string $path, string $postType = '', ?string $fallback = null): string
+    {
+        $decoded = rawurldecode($path);
+
+        if (str_contains($decoded, 'خانه')) {
+            return '/';
+        }
+
+        if (str_contains($decoded, 'پلی-امید') || str_contains($decoded, 'پلی-آمید')) {
+            return '/لوله-پلی-آمید-برق';
+        }
+
+        if ($postType === 'product') {
+            return '/shop';
+        }
+
+        if ($postType === 'post') {
+            return '/وبلاگ';
+        }
+
+        return $fallback ?? '/';
     }
 
     private function seedSettings(string $source): void

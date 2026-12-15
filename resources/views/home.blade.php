@@ -32,11 +32,11 @@
                     <h2 class="text-2xl font-bold text-slate-900">دسته‌بندی محصولات</h2>
                     <p class="mt-2 text-sm text-slate-500">محصول مورد نیاز خود را از میان دسته‌بندی‌ها پیدا کنید.</p>
                 </div>
-                <a href="{{ route('catalog.index') }}" class="shrink-0 text-sm font-bold text-brand-700 transition hover:text-brand-900">همه محصولات ←</a>
+                <a href="{{ shop_url() }}" class="shrink-0 text-sm font-bold text-brand-700 transition hover:text-brand-900">همه محصولات ←</a>
             </div>
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                 @foreach ($categories as $category)
-                    <a href="{{ route('content', $category->slug) }}" class="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md">
+                    <a href="{{ content_url($category->slug) }}" class="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md">
                         <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-lg font-bold text-brand-700 transition group-hover:bg-brand-700 group-hover:text-white">{{ mb_substr($category->title, 0, 1) }}</span>
                         <span class="min-w-0 flex-1">
                             <span class="block truncate text-sm font-bold text-slate-900">{{ $category->title }}</span>
@@ -56,7 +56,7 @@
                         <h2 class="text-2xl font-bold text-slate-900">جدیدترین محصولات {{ setting('site_name', 'الکترومهتاب') }}</h2>
                         <p class="mt-2 text-sm text-slate-500">تازه‌ترین محصولات اضافه‌شده به فروشگاه.</p>
                     </div>
-                    <a href="{{ route('catalog.index') }}" class="shrink-0 text-sm font-bold text-brand-700 transition hover:text-brand-900">مشاهده همه ←</a>
+                    <a href="{{ shop_url() }}" class="shrink-0 text-sm font-bold text-brand-700 transition hover:text-brand-900">مشاهده همه ←</a>
                 </div>
                 <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                     @foreach ($products as $product)
@@ -86,7 +86,7 @@
                         <p class="mt-2 text-sm text-slate-500">راهنماهای تخصصی انتخاب و نصب تجهیزات برق.</p>
                     </div>
                     @if ($navPostCategory ?? null)
-                        <a href="{{ route('content', $navPostCategory->slug) }}" class="shrink-0 text-sm font-bold text-brand-700 transition hover:text-brand-900">همه مقالات ←</a>
+                        <a href="{{ content_url($navPostCategory->slug) }}" class="shrink-0 text-sm font-bold text-brand-700 transition hover:text-brand-900">همه مقالات ←</a>
                     @endif
                 </div>
                 <div class="grid gap-5 md:grid-cols-3">

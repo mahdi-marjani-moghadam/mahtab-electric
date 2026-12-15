@@ -11,7 +11,7 @@ class HandleRedirects
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->isMethod('GET')) {
+        if (! in_array($request->method(), ['GET', 'HEAD'], true)) {
             return $next($request);
         }
 
@@ -39,21 +39,16 @@ class HandleRedirects
             $to = $this->encodePath($to);
         }
 
-        return redirect()->to($to, $redirect->status_code ?: 301);
+        return redirect()->away($to, $redirect->status_code ?: 301);
     }
 
     private function encodePath(string $path): string
     {
         $path = rawurldecode('/'.ltrim($path, '/'));
-        $trailingSlash = str_ends_with($path, '/') && $path !== '/';
 
         $encoded = implode('/', array_map('rawurlencode', explode('/', ltrim($path, '/'))));
-        $encoded = '/'.$encoded;
+        $encoded = trim($encoded, '/');
 
-        if ($trailingSlash) {
-            $encoded .= '/';
-        }
-
-        return $encoded;
+        return $encoded === '' ? '/' : '/'.$encoded.'/';
     }
 }

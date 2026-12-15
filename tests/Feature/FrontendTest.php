@@ -45,12 +45,13 @@ class FrontendTest extends TestCase
 
         $this->get('/')->assertOk()->assertSee('گلند کابل')->assertSee($childCategory->title)->assertSee('9305fc9e47bd4aa3bc74614ec80aae7d', false)->assertSee('aria-controls="mobile-menu"', false);
 
-        $this->get('/shop')->assertOk()->assertSee('گلند فلزی');
-        $this->get('/'.rawurlencode($category->slug))->assertOk()->assertSee('گلند فلزی');
-        $this->get('/'.rawurlencode($product->slug))->assertOk()->assertSee('گلند فلزی')->assertSee('تهران باکس');
-        $this->get('/'.rawurlencode($post->slug))->assertOk()->assertSee('راهنمای خرید گلند');
-        $this->get('/'.rawurlencode($postCategory->slug))->assertOk()->assertSee('راهنمای خرید گلند');
-        $this->get('/'.rawurlencode('درباره-ما'))->assertOk()->assertSee('درباره ما');
+        $this->get('/shop/')->assertOk()->assertSee('گلند فلزی');
+        $this->get('/'.rawurlencode($category->slug).'/')->assertOk()->assertSee('گلند فلزی');
+        $this->get('/'.rawurlencode($product->slug).'/')->assertOk()->assertSee('گلند فلزی')->assertSee('تهران باکس');
+        $this->get('/'.rawurlencode('برند').'/'.$brand->slug.'/')->assertOk()->assertSee('گلند فلزی');
+        $this->get('/'.rawurlencode($post->slug).'/')->assertOk()->assertSee('راهنمای خرید گلند');
+        $this->get('/'.rawurlencode($postCategory->slug).'/')->assertOk()->assertSee('راهنمای خرید گلند');
+        $this->get('/'.rawurlencode('درباره-ما').'/')->assertOk()->assertSee('درباره ما');
         $this->get('/search?q='.rawurlencode('گلند'))->assertOk()->assertSee('گلند فلزی');
         $this->get('/sitemap.xml')->assertOk()->assertSee(rawurlencode($product->slug), false);
         $this->get('/robots.txt')->assertOk();
@@ -95,7 +96,7 @@ class FrontendTest extends TestCase
         ]);
 
         $this->get('/'.rawurlencode('شیر-آبگرمکن-دار-برقی'))
-            ->assertRedirect('/'.rawurlencode('شیر-آبگرمکن-برقی-فوری'))
+            ->assertRedirect('/'.rawurlencode('شیر-آبگرمکن-برقی-فوری').'/')
             ->assertStatus(301);
 
         $this->assertSame(1, $redirect->fresh()->hits);

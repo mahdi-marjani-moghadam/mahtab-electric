@@ -6,9 +6,19 @@ use App\Http\Controllers\ResolveSlugController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/page/{page}', fn () => redirect('/', 301))->whereNumber('page')->name('home.page');
 Route::get('/shop', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/shop/page/{page}', [CatalogController::class, 'index'])->whereNumber('page')->name('catalog.page');
 Route::get('/search', [CatalogController::class, 'search'])->name('search');
+Route::get('/feed', fn () => redirect('/', 301))->name('feed');
 Route::get('/sitemap.xml', [CatalogController::class, 'sitemap'])->name('sitemap');
+Route::get('/sitemap_index.xml', fn () => redirect('/sitemap.xml', 301))->name('sitemap.index');
+Route::get('/{sitemap}-sitemap.xml', fn () => redirect('/sitemap.xml', 301))
+    ->whereIn('sitemap', ['post', 'page', 'product', 'category', 'product_brand', 'product_cat'])
+    ->name('sitemap.legacy');
+
+Route::get('/برند/{slug}', [CatalogController::class, 'brand'])->name('brand');
+Route::get('/برند/{slug}/page/{page}', [CatalogController::class, 'brand'])->whereNumber('page')->name('brand.page');
 
 Route::get('/robots.txt', function () {
     return response(
@@ -17,6 +27,11 @@ Route::get('/robots.txt', function () {
         ['Content-Type' => 'text/plain'],
     );
 })->name('robots');
+
+Route::get('/{slug}/page/{page}', ResolveSlugController::class)
+    ->whereNumber('page')
+    ->where('slug', '^(?!admin$|admin/|livewire$|livewire/|api$|storage$|build$).*$')
+    ->name('content.page');
 
 Route::get('/{slug}', ResolveSlugController::class)
     ->where('slug', '^(?!admin$|admin/|livewire$|livewire/|api$|storage$|build$).*$')

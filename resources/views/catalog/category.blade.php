@@ -6,10 +6,10 @@
             <nav class="mb-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                 <a href="{{ route('home') }}" class="hover:text-brand-700">خانه</a>
                 <span>/</span>
-                <a href="{{ route('catalog.index') }}" class="hover:text-brand-700">فروشگاه</a>
+                <a href="{{ shop_url() }}" class="hover:text-brand-700">فروشگاه</a>
                 @if ($category->parent)
                     <span>/</span>
-                    <a href="{{ route('content', $category->parent->slug) }}" class="hover:text-brand-700">{{ $category->parent->title }}</a>
+                    <a href="{{ content_url($category->parent->slug) }}" class="hover:text-brand-700">{{ $category->parent->title }}</a>
                 @endif
                 <span>/</span>
                 <span class="text-slate-700">{{ $category->title }}</span>
@@ -27,7 +27,7 @@
             <ul class="space-y-1 text-sm">
                 @foreach ($categories as $navCategory)
                     <li class="border-b border-slate-100 pb-1 last:border-b-0">
-                        <a href="{{ route('content', $navCategory->slug) }}" class="flex items-center justify-between rounded-lg px-2 py-2 transition {{ $navCategory->id === $category->id ? 'bg-brand-50 font-bold text-brand-700' : 'text-slate-700 hover:bg-brand-50 hover:text-brand-700' }}">
+                        <a href="{{ content_url($navCategory->slug) }}" class="flex items-center justify-between rounded-lg px-2 py-2 transition {{ $navCategory->id === $category->id ? 'bg-brand-50 font-bold text-brand-700' : 'text-slate-700 hover:bg-brand-50 hover:text-brand-700' }}">
                             <span>{{ $navCategory->title }}</span>
                             <span class="text-xs text-slate-400">{{ $navCategory->products_count }}</span>
                         </a>
@@ -36,7 +36,7 @@
                                 @foreach ($navCategory->children as $child)
                                     @if ($child->is_active)
                                         <li>
-                                            <a href="{{ route('content', $child->slug) }}" class="block rounded-md px-2 py-1.5 transition {{ $child->id === $category->id ? 'bg-brand-50 font-bold text-brand-700' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700' }}">{{ $child->title }}</a>
+                                            <a href="{{ content_url($child->slug) }}" class="block rounded-md px-2 py-1.5 transition {{ $child->id === $category->id ? 'bg-brand-50 font-bold text-brand-700' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700' }}">{{ $child->title }}</a>
                                         </li>
                                     @endif
                                 @endforeach
@@ -63,7 +63,7 @@
                         @include('partials.product-card', ['product' => $product])
                     @endforeach
                 </div>
-                <div class="mt-8">{{ $products->links() }}</div>
+                <div class="mt-8">{{ $products->links('partials.pagination', ['paginationUrl' => $paginationUrl]) }}</div>
             @endif
         </div>
     </div>

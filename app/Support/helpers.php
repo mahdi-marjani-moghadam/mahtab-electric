@@ -16,3 +16,36 @@ if (! function_exists('media_url')) {
         return Media::url($path);
     }
 }
+
+if (! function_exists('content_url')) {
+    function content_url(string $slug, int $page = 1): string
+    {
+        $url = $page > 1
+            ? route('content.page', ['slug' => $slug, 'page' => $page])
+            : route('content', $slug);
+
+        return rtrim($url, '/').'/';
+    }
+}
+
+if (! function_exists('brand_url')) {
+    function brand_url(string $slug, int $page = 1): string
+    {
+        $url = $page > 1
+            ? route('brand.page', ['slug' => $slug, 'page' => $page])
+            : route('brand', ['slug' => $slug]);
+
+        return rtrim($url, '/').'/';
+    }
+}
+
+if (! function_exists('shop_url')) {
+    function shop_url(int $page = 1): string
+    {
+        $url = $page > 1
+            ? route('catalog.page', ['page' => $page])
+            : route('catalog.index');
+
+        return rtrim($url, '/').'/';
+    }
+}

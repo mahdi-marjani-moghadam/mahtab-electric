@@ -9,7 +9,7 @@
                 <span class="text-slate-700">فروشگاه</span>
             </nav>
             <h1 class="text-2xl font-bold text-slate-900">{{ $title }}</h1>
-            <p class="mt-2 text-sm text-slate-500">فهرست تمام محصولات موجود در {{ setting('site_name', 'الکترومهتاب') }}</p>
+            <p class="mt-2 text-sm text-slate-500">{{ $subtitle ?? 'فهرست تمام محصولات موجود در '.setting('site_name', 'الکترومهتاب') }}</p>
         </div>
     </div>
 
@@ -19,7 +19,7 @@
             <ul class="space-y-1 text-sm">
                 @foreach ($categories as $category)
                     <li class="border-b border-slate-100 pb-1 last:border-b-0">
-                        <a href="{{ route('content', $category->slug) }}" class="flex items-center justify-between rounded-lg px-2 py-2 text-slate-700 transition hover:bg-brand-50 hover:text-brand-700">
+                        <a href="{{ content_url($category->slug) }}" class="flex items-center justify-between rounded-lg px-2 py-2 text-slate-700 transition hover:bg-brand-50 hover:text-brand-700">
                             <span>{{ $category->title }}</span>
                             <span class="text-xs text-slate-400">{{ $category->products_count }}</span>
                         </a>
@@ -28,7 +28,7 @@
                                 @foreach ($category->children as $child)
                                     @if ($child->is_active)
                                         <li>
-                                            <a href="{{ route('content', $child->slug) }}" class="block rounded-md px-2 py-1.5 text-slate-600 transition hover:bg-brand-50 hover:text-brand-700">{{ $child->title }}</a>
+                                            <a href="{{ content_url($child->slug) }}" class="block rounded-md px-2 py-1.5 text-slate-600 transition hover:bg-brand-50 hover:text-brand-700">{{ $child->title }}</a>
                                         </li>
                                     @endif
                                 @endforeach
@@ -51,7 +51,7 @@
                         @include('partials.product-card', ['product' => $product])
                     @endforeach
                 </div>
-                <div class="mt-8">{{ $products->links() }}</div>
+                <div class="mt-8">{{ $products->links('partials.pagination', ['paginationUrl' => $paginationUrl]) }}</div>
             @endif
         </div>
     </div>

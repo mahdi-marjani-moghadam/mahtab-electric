@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
@@ -14,22 +15,57 @@ use Illuminate\Support\Str;
 
 class CatalogController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ?int $page = null): View
     {
+        if ($page !== null) {
+            $request->merge(['page' => $page]);
+        }
+
         $products = Product::query()
             ->published()
             ->with(['categories', 'brand'])
             ->latest('published_at')
-            ->paginate(24);
+            ->paginate(12);
 
         return view('catalog.index', [
             'products' => $products,
             'categories' => $this->navigationCategories(),
-            'title' => 'همه محصولات',
-            'metaTitle' => 'فروشگاه محصولات | '.setting('site_name', 'الکترومهتاب'),
+            'title' => 'فروشگاه',
+            'metaTitle' => 'فروشگاه | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => setting('site_description'),
+            'canonical' => shop_url($products->currentPage()),
+            'paginationUrl' => fn (int $page): string => shop_url($page),
             'editUrl' => route('filament.admin.resources.products.index'),
             'editLabel' => 'مدیریت محصولات',
+        ]);
+    }
+
+    public function brand(string $slug, ?int $page = null): View
+    {
+        $brand = Brand::query()->where('slug', rawurldecode($slug))->firstOrFail();
+
+        if ($page !== null) {
+            request()->merge(['page' => $page]);
+        }
+
+        $products = Product::query()
+            ->published()
+            ->where('brand_id', $brand->id)
+            ->with(['categories', 'brand'])
+            ->latest('published_at')
+            ->paginate(12);
+
+        return view('catalog.index', [
+            'products' => $products,
+            'categories' => $this->navigationCategories(),
+            'title' => 'برند '.$brand->title,
+            'subtitle' => 'محصولات برند '.$brand->title.' در '.setting('site_name', 'الکترومهتاب'),
+            'metaTitle' => $brand->title.' | '.setting('site_name', 'الکترومهتاب'),
+            'metaDescription' => 'محصولات برند '.$brand->title,
+            'canonical' => brand_url($brand->slug, $products->currentPage()),
+            'paginationUrl' => fn (int $page): string => brand_url($brand->slug, $page),
+            'editUrl' => route('filament.admin.resources.brands.edit', ['record' => $brand]),
+            'editLabel' => 'ویرایش برند',
         ]);
     }
 
@@ -44,7 +80,7 @@ class CatalogController extends Controller
             ->whereHas('categories', fn ($query) => $query->whereIn('categories.id', $categoryIds))
             ->with(['categories', 'brand'])
             ->latest('published_at')
-            ->paginate(24);
+            ->paginate(12);
 
         return view('catalog.category', [
             'category' => $category,
@@ -52,6 +88,8 @@ class CatalogController extends Controller
             'categories' => $this->navigationCategories(),
             'metaTitle' => $category->meta_title ?: $category->title.' | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $category->meta_description ?: $category->description ?: Str::limit(strip_tags((string) $category->body), 160),
+            'canonical' => content_url($category->slug, $products->currentPage()),
+            'paginationUrl' => fn (int $page): string => content_url($category->slug, $page),
             'editUrl' => route('filament.admin.resources.categories.edit', ['record' => $category]),
             'editLabel' => 'ویرایش دسته‌بندی',
         ]);
@@ -91,7 +129,7 @@ class CatalogController extends Controller
             'relatedProducts' => $relatedProducts,
             'metaTitle' => $product->meta_title ?: $product->title.' | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $product->meta_description ?: $product->excerpt,
-            'canonical' => url($product->slug),
+            'canonical' => content_url($product->slug),
             'editUrl' => route('filament.admin.resources.products.edit', ['record' => $product]),
             'editLabel' => 'ویرایش محصول',
         ]);
@@ -120,7 +158,7 @@ class CatalogController extends Controller
             'relatedPosts' => $relatedPosts,
             'metaTitle' => $post->meta_title ?: $post->title.' | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $post->meta_description ?: $post->excerpt,
-            'canonical' => url($post->slug),
+            'canonical' => content_url($post->slug),
             'editUrl' => route('filament.admin.resources.posts.edit', ['record' => $post]),
             'editLabel' => 'ویرایش نوشته',
         ]);
@@ -135,7 +173,7 @@ class CatalogController extends Controller
             ->where('post_category_id', $postCategory->id)
             ->with('category')
             ->latest('published_at')
-            ->paginate(12);
+            ->paginate(10);
 
         $categories = Category::navigationRoots();
 
@@ -145,6 +183,8 @@ class CatalogController extends Controller
             'categories' => $categories,
             'metaTitle' => $postCategory->title.' | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $postCategory->description,
+            'canonical' => content_url($postCategory->slug, $posts->currentPage()),
+            'paginationUrl' => fn (int $page): string => content_url($postCategory->slug, $page),
             'editUrl' => route('filament.admin.resources.post-categories.edit', ['record' => $postCategory]),
             'editLabel' => 'ویرایش دسته وبلاگ',
         ]);
@@ -158,6 +198,7 @@ class CatalogController extends Controller
             'page' => $page,
             'metaTitle' => $page->meta_title ?: $page->title.' | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $page->meta_description,
+            'canonical' => content_url($page->slug),
             'editUrl' => route('filament.admin.resources.pages.edit', ['record' => $page]),
             'editLabel' => 'ویرایش صفحه',
         ]);
@@ -213,26 +254,30 @@ class CatalogController extends Controller
         $urls->push(['loc' => route('home'), 'lastmod' => now()]);
 
         foreach (Product::query()->published()->get(['slug', 'updated_at']) as $product) {
-            $urls->push(['loc' => url(rawurlencode($product->slug)), 'lastmod' => $product->updated_at]);
+            $urls->push(['loc' => content_url($product->slug), 'lastmod' => $product->updated_at]);
         }
 
         foreach (Category::query()->active()->get(['slug', 'updated_at']) as $category) {
-            $urls->push(['loc' => url(rawurlencode($category->slug)), 'lastmod' => $category->updated_at]);
+            $urls->push(['loc' => content_url($category->slug), 'lastmod' => $category->updated_at]);
+        }
+
+        foreach (Brand::query()->get(['slug', 'updated_at']) as $brand) {
+            $urls->push(['loc' => brand_url($brand->slug), 'lastmod' => $brand->updated_at]);
         }
 
         foreach (Post::query()->published()->get(['slug', 'updated_at']) as $post) {
-            $urls->push(['loc' => url(rawurlencode($post->slug)), 'lastmod' => $post->updated_at]);
+            $urls->push(['loc' => content_url($post->slug), 'lastmod' => $post->updated_at]);
         }
 
         foreach (PostCategory::query()->get(['slug', 'updated_at']) as $category) {
-            $urls->push(['loc' => url(rawurlencode($category->slug)), 'lastmod' => $category->updated_at]);
+            $urls->push(['loc' => content_url($category->slug), 'lastmod' => $category->updated_at]);
         }
 
         foreach (Page::query()->published()->where('slug', '!=', 'home')->get(['slug', 'updated_at']) as $page) {
-            $urls->push(['loc' => url(rawurlencode($page->slug)), 'lastmod' => $page->updated_at]);
+            $urls->push(['loc' => content_url($page->slug), 'lastmod' => $page->updated_at]);
         }
 
-        $urls->push(['loc' => route('catalog.index'), 'lastmod' => now()]);
+        $urls->push(['loc' => shop_url(), 'lastmod' => now()]);
 
         return response()
             ->view('sitemap', ['urls' => $urls])

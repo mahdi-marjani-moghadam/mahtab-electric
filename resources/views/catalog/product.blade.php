@@ -5,10 +5,10 @@
         <nav class="mb-6 flex flex-wrap items-center gap-2 text-xs text-slate-500">
             <a href="{{ route('home') }}" class="hover:text-brand-700">خانه</a>
             <span>/</span>
-            <a href="{{ route('catalog.index') }}" class="hover:text-brand-700">فروشگاه</a>
+            <a href="{{ shop_url() }}" class="hover:text-brand-700">فروشگاه</a>
             @if ($primaryCategory = $product->primaryCategory())
                 <span>/</span>
-                <a href="{{ route('content', $primaryCategory->slug) }}" class="hover:text-brand-700">{{ $primaryCategory->title }}</a>
+                <a href="{{ content_url($primaryCategory->slug) }}" class="hover:text-brand-700">{{ $primaryCategory->title }}</a>
             @endif
             <span>/</span>
             <span class="text-slate-700">{{ $product->title }}</span>
@@ -39,7 +39,7 @@
             <div>
                 <div class="mb-3 flex flex-wrap items-center gap-2">
                     @foreach ($product->categories as $category)
-                        <a href="{{ route('content', $category->slug) }}" class="rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 transition hover:bg-brand-100">{{ $category->title }}</a>
+                        <a href="{{ content_url($category->slug) }}" class="rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 transition hover:bg-brand-100">{{ $category->title }}</a>
                     @endforeach
                 </div>
                 <h1 class="text-2xl font-bold leading-9 text-slate-900 sm:text-3xl">{{ $product->title }}</h1>

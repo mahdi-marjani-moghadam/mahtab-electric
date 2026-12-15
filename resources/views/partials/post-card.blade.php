@@ -1,5 +1,5 @@
 <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-900/5">
-    <a href="{{ route('content', $post->slug) }}" class="block aspect-[16/10] overflow-hidden bg-slate-100">
+    <a href="{{ content_url($post->slug) }}" class="block aspect-[16/10] overflow-hidden bg-slate-100">
         @if ($post->image)
             <img src="{{ media_url($post->image) }}" alt="{{ $post->image_alt ?: $post->title }}" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
         @else
@@ -18,11 +18,11 @@
             @endif
         </div>
         <h3 class="mb-2 text-base font-bold leading-7 text-slate-900">
-            <a href="{{ route('content', $post->slug) }}" class="transition hover:text-brand-700">{{ $post->title }}</a>
+            <a href="{{ content_url($post->slug) }}" class="transition hover:text-brand-700">{{ $post->title }}</a>
         </h3>
         @if ($post->excerpt)
             <p class="mb-4 line-clamp-3 text-sm leading-6 text-slate-600">{{ $post->excerpt }}</p>
         @endif
-        <a href="{{ route('content', $post->slug) }}" class="mt-auto inline-flex items-center gap-1 text-sm font-bold text-brand-700 transition hover:gap-2">ادامه مطلب <span aria-hidden="true">←</span></a>
+        <a href="{{ content_url($post->slug) }}" class="mt-auto inline-flex items-center gap-1 text-sm font-bold text-brand-700 transition hover:gap-2">ادامه مطلب <span aria-hidden="true">←</span></a>
     </div>
 </article>

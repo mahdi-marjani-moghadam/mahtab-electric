@@ -66,7 +66,7 @@ class Category extends Model
 
     public function publicUrl(): string
     {
-        return route('content', $this->slug);
+        return content_url($this->slug);
     }
 
     /**

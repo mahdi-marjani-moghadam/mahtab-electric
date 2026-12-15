@@ -6,7 +6,7 @@
             <a href="{{ route('home') }}" class="hover:text-brand-700">خانه</a>
             <span>/</span>
             @if ($post->category)
-                <a href="{{ route('content', $post->category->slug) }}" class="hover:text-brand-700">{{ $post->category->title }}</a>
+                <a href="{{ content_url($post->category->slug) }}" class="hover:text-brand-700">{{ $post->category->title }}</a>
                 <span>/</span>
             @endif
             <span class="text-slate-700">{{ $post->title }}</span>

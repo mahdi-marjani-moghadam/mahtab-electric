@@ -1,5 +1,5 @@
 <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg hover:shadow-brand-900/5">
-    <a href="{{ route('content', $product->slug) }}" class="relative block aspect-square overflow-hidden bg-slate-100">
+    <a href="{{ content_url($product->slug) }}" class="relative block aspect-square overflow-hidden bg-slate-100">
         @if ($product->image)
             <img src="{{ media_url($product->image) }}" alt="{{ $product->image_alt ?: $product->title }}" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
         @else
@@ -13,7 +13,7 @@
             <span class="mb-1 text-[11px] font-medium text-brand-700">{{ $product->categories->first()->title }}</span>
         @endif
         <h3 class="mb-2 text-sm font-bold leading-6 text-slate-900">
-            <a href="{{ route('content', $product->slug) }}" class="transition hover:text-brand-700">{{ $product->title }}</a>
+            <a href="{{ content_url($product->slug) }}" class="transition hover:text-brand-700">{{ $product->title }}</a>
         </h3>
         <div class="mt-auto flex items-center justify-between gap-2 pt-3">
             <span class="text-xs text-slate-500">تماس برای استعلام قیمت</span>

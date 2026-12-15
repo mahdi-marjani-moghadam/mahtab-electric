@@ -54,7 +54,7 @@ class PostsTable
                 Action::make('view')
                     ->label('نمایش')
                     ->icon('heroicon-o-arrow-top-right-on-square')
-                    ->url(fn (Post $record): string => route('content', $record->slug), shouldOpenInNewTab: true),
+                    ->url(fn (Post $record): string => content_url($record->slug), shouldOpenInNewTab: true),
                 EditAction::make()->iconButton(),
                 DeleteAction::make()->iconButton(),
             ])
