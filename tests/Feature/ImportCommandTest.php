@@ -28,6 +28,10 @@ class ImportCommandTest extends TestCase
         $this->assertSame('2025/02/شیر-آبگرمکن-برقی-1024x1024-1.webp', $product->image);
         $this->assertStringContainsString('/wp-content/uploads/', (string) $product->body);
 
+        $category = Category::query()->where('slug', 'لوله-پلی-آمید-برق')->firstOrFail();
+        $this->assertNull($category->description);
+        $this->assertStringContainsString('لوله پلی آمید برق', (string) $category->body);
+
         $this->assertNotNull(Redirect::query()->where('from_path', '/شیر-آبگرمکن-برقی-فوری-چیست-و-چه-کاربردی')->first());
 
         $page = Page::query()->where('wp_id', 65)->firstOrFail();

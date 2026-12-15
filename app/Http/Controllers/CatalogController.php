@@ -10,6 +10,7 @@ use App\Models\Product;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class CatalogController extends Controller
 {
@@ -50,7 +51,7 @@ class CatalogController extends Controller
             'products' => $products,
             'categories' => $this->navigationCategories(),
             'metaTitle' => $category->meta_title ?: $category->title.' | '.setting('site_name', 'الکترومهتاب'),
-            'metaDescription' => $category->meta_description ?: $category->description,
+            'metaDescription' => $category->meta_description ?: $category->description ?: Str::limit(strip_tags((string) $category->body), 160),
             'editUrl' => route('filament.admin.resources.categories.edit', ['record' => $category]),
             'editLabel' => 'ویرایش دسته‌بندی',
         ]);

@@ -120,7 +120,8 @@ class ImportWordPressCommand extends Command
                 ['slug' => $slug],
                 [
                     'title' => (string) $term->name,
-                    'description' => $this->cleanHtml((string) $term->description),
+                    'description' => null,
+                    'body' => $this->cleanHtml((string) $term->description),
                     'parent_id' => null,
                     'is_active' => true,
                 ],
