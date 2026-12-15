@@ -10,14 +10,23 @@ use App\Models\PostCategory;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class CatalogController extends Controller
 {
-    public function index(Request $request, ?int $page = null): View
+    public function index(Request $request, ?int $page = null): View|RedirectResponse
     {
         if ($page !== null) {
+            if ($page < 1) {
+                abort(404);
+            }
+
+            if ($page === 1) {
+                return redirect()->to(shop_url(), 301);
+            }
+
             $request->merge(['page' => $page]);
         }
 
@@ -27,7 +36,12 @@ class CatalogController extends Controller
             ->latest('published_at')
             ->paginate(12);
 
+        if ($products->currentPage() > $products->lastPage()) {
+            abort(404);
+        }
+
         return view('catalog.index', [
+            'seoPage' => 'shop',
             'products' => $products,
             'categories' => $this->navigationCategories(),
             'title' => 'فروشگاه',
@@ -40,11 +54,19 @@ class CatalogController extends Controller
         ]);
     }
 
-    public function brand(string $slug, ?int $page = null): View
+    public function brand(string $slug, ?int $page = null): View|RedirectResponse
     {
         $brand = Brand::query()->where('slug', rawurldecode($slug))->firstOrFail();
 
         if ($page !== null) {
+            if ($page < 1) {
+                abort(404);
+            }
+
+            if ($page === 1) {
+                return redirect()->to(brand_url($brand->slug), 301);
+            }
+
             request()->merge(['page' => $page]);
         }
 
@@ -55,7 +77,13 @@ class CatalogController extends Controller
             ->latest('published_at')
             ->paginate(12);
 
+        if ($products->currentPage() > $products->lastPage()) {
+            abort(404);
+        }
+
         return view('catalog.index', [
+            'seoPage' => 'brand',
+            'brand' => $brand,
             'products' => $products,
             'categories' => $this->navigationCategories(),
             'title' => 'برند '.$brand->title,
@@ -82,7 +110,12 @@ class CatalogController extends Controller
             ->latest('published_at')
             ->paginate(12);
 
+        if ($products->currentPage() > $products->lastPage()) {
+            abort(404);
+        }
+
         return view('catalog.category', [
+            'seoPage' => 'category',
             'category' => $category,
             'products' => $products,
             'categories' => $this->navigationCategories(),
@@ -125,11 +158,13 @@ class CatalogController extends Controller
         }
 
         return view('catalog.product', [
+            'seoPage' => 'product',
             'product' => $product,
             'relatedProducts' => $relatedProducts,
-            'metaTitle' => $product->meta_title ?: $product->title.' | '.setting('site_name', 'الکترومهتاب'),
+            'metaTitle' => $product->meta_title ?: $product->title.' | مهتاب الکتریک',
             'metaDescription' => $product->meta_description ?: $product->excerpt,
             'canonical' => content_url($product->slug),
+            'ogImage' => $product->image ? media_url($product->image) : null,
             'editUrl' => route('filament.admin.resources.products.edit', ['record' => $product]),
             'editLabel' => 'ویرایش محصول',
         ]);
@@ -154,11 +189,14 @@ class CatalogController extends Controller
             ->get();
 
         return view('catalog.post', [
+            'seoPage' => 'post',
             'post' => $post,
             'relatedPosts' => $relatedPosts,
             'metaTitle' => $post->meta_title ?: $post->title.' | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $post->meta_description ?: $post->excerpt,
             'canonical' => content_url($post->slug),
+            'ogType' => 'article',
+            'ogImage' => $post->image ? media_url($post->image) : null,
             'editUrl' => route('filament.admin.resources.posts.edit', ['record' => $post]),
             'editLabel' => 'ویرایش نوشته',
         ]);
@@ -175,9 +213,14 @@ class CatalogController extends Controller
             ->latest('published_at')
             ->paginate(10);
 
+        if ($posts->currentPage() > $posts->lastPage()) {
+            abort(404);
+        }
+
         $categories = Category::navigationRoots();
 
         return view('catalog.blog', [
+            'seoPage' => 'postCategory',
             'postCategory' => $postCategory,
             'posts' => $posts,
             'categories' => $categories,
@@ -195,6 +238,7 @@ class CatalogController extends Controller
         $page = Page::query()->published()->where('slug', rawurldecode($slug))->firstOrFail();
 
         return view('catalog.page', [
+            'seoPage' => 'page',
             'page' => $page,
             'metaTitle' => $page->meta_title ?: $page->title.' | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $page->meta_description,
@@ -237,11 +281,14 @@ class CatalogController extends Controller
         }
 
         return view('catalog.search', [
+            'seoPage' => 'search',
             'query' => $query,
             'products' => $products,
             'posts' => $posts,
             'metaTitle' => 'جستجو'.($query !== '' ? ': '.$query : '').' | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => setting('site_description'),
+            'metaRobots' => 'noindex, follow',
+            'canonical' => search_url(),
             'editUrl' => route('filament.admin.resources.products.index'),
             'editLabel' => 'مدیریت محصولات',
         ]);

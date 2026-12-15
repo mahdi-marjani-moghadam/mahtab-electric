@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Pages\Tables;
 
+use App\Filament\Resources\Pages\PageResource;
 use App\Models\Page;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -18,6 +19,7 @@ class PagesTable
     {
         return $table
             ->defaultSort('id')
+            ->recordUrl(fn (Page $record): string => PageResource::getUrl('edit', ['record' => $record]))
             ->columns([
                 TextColumn::make('title')->label('عنوان')->searchable(),
                 TextColumn::make('slug')->label('نامک')->searchable(),

@@ -37,7 +37,6 @@
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                 @foreach ($categories as $category)
                     <a href="{{ content_url($category->slug) }}" class="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md">
-                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-lg font-bold text-brand-700 transition group-hover:bg-brand-700 group-hover:text-white">{{ mb_substr($category->title, 0, 1) }}</span>
                         <span class="min-w-0 flex-1">
                             <span class="block truncate text-sm font-bold text-slate-900">{{ $category->title }}</span>
                             <span class="mt-0.5 block text-xs text-slate-500">{{ $category->products_count }} محصول</span>
@@ -67,24 +66,30 @@
         </section>
     @endif
 
-    @if ($homePage?->body)
-        @php
-            $homeBody = $homePage->body;
-            $introTitle = setting('home_intro_title');
+    @php
+        $homeBody = (string) ($homePage?->body ?? '');
+        $introTitle = setting('home_intro_title');
 
-            if (filled($introTitle)) {
-                $homeBody = preg_replace('/<h1[^>]*>.*?<\/h1>/isu', '', $homeBody, 1) ?? $homeBody;
-                $homeBody = '<h2>'.e($introTitle).'</h2>'.$homeBody;
-            }
-        @endphp
-        <section class="mx-auto max-w-7xl px-4 py-14">
-            <div class="rounded-3xl border border-slate-200 bg-white p-6 sm:p-10">
+        if (! filled($introTitle)) {
+            $introTitle = preg_match('/<h1[^>]*>(.*?)<\/h1>/isu', $homeBody, $matches)
+                ? trim(strip_tags($matches[1]))
+                : 'خرید لوازم برق صنعتی از الکترومهتاب';
+        }
+
+        $homeBody = preg_replace('/<h1[^>]*>.*?<\/h1>/isu', '', $homeBody, 1) ?? $homeBody;
+        $homeBody = preg_replace('/<h1\b[^>]*>/i', '<h2>', $homeBody) ?? $homeBody;
+        $homeBody = str_ireplace('</h1>', '</h2>', $homeBody);
+    @endphp
+    <section class="mx-auto max-w-7xl px-4 py-14">
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 sm:p-10">
+            <h1 class="mb-5 text-2xl font-bold text-slate-900 sm:text-3xl">{{ $introTitle }}</h1>
+            @if (filled($homeBody))
                 <div class="rich-content max-w-none">
-                    {!! \App\Support\RichContent::render(str_replace(['<h1>', '</h1>'], ['<h2>', '</h2>'], $homeBody)) !!}
+                    {!! \App\Support\RichContent::render($homeBody) !!}
                 </div>
-            </div>
-        </section>
-    @endif
+            @endif
+        </div>
+    </section>
 
     @if ($posts->isNotEmpty())
         <section class="border-t border-slate-200 bg-white py-14">

@@ -61,6 +61,78 @@ class FrontendTest extends TestCase
         $this->get('/not-a-real-page/')->assertNotFound();
     }
 
+    public function test_seo_tags_schema_and_pagination_boundaries(): void
+    {
+        Setting::set('site_name', 'الکترومهتاب');
+        Setting::set('site_description', 'تجهیزات برق صنعتی');
+
+        $category = Category::factory()->create(['title' => 'گلند کابل', 'slug' => 'گلند-کابل']);
+        $brand = Brand::factory()->create(['title' => 'تهران باکس', 'slug' => 'تهران-باکس']);
+        $product = Product::factory()->create([
+            'title' => 'گلند فلزی',
+            'slug' => 'گلند-فلزی',
+            'brand_id' => $brand->id,
+        ]);
+        $product->categories()->attach($category);
+
+        $postCategory = PostCategory::factory()->create(['title' => 'وبلاگ', 'slug' => 'وبلاگ']);
+        $post = Post::factory()->create([
+            'title' => 'راهنمای خرید گلند',
+            'slug' => 'راهنمای-خرید-گلند',
+            'post_category_id' => $postCategory->id,
+        ]);
+
+        Page::factory()->create(['title' => 'خانه', 'slug' => 'home', 'body' => null]);
+        Page::factory()->create(['title' => 'درباره ما', 'slug' => 'درباره-ما']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('<h1 class="mb-5 text-2xl font-bold text-slate-900 sm:text-3xl">خرید لوازم برق صنعتی از الکترومهتاب</h1>', false)
+            ->assertSee('application/ld+json', false)
+            ->assertSee('"@type":"WebSite"', false)
+            ->assertSee('"@type":["Organization","LocalBusiness"]', false)
+            ->assertDontSee('"@type":"Product"', false)
+            ->assertSee('property="og:image"', false)
+            ->assertSee('name="twitter:card"', false);
+
+        $this->get('/'.rawurlencode($product->slug).'/')
+            ->assertOk()
+            ->assertSee('<title>گلند فلزی | مهتاب الکتریک</title>', false)
+            ->assertSee('"@type":"Product"', false)
+            ->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertSee('property="og:image"', false);
+
+        $this->get('/'.rawurlencode($post->slug).'/')
+            ->assertOk()
+            ->assertSee('property="og:type" content="article"', false)
+            ->assertSee('"@type":["Article","BlogPosting"]', false)
+            ->assertSee('"@type":"BreadcrumbList"', false);
+
+        $this->get('/search/?q='.rawurlencode('گلند'))
+            ->assertOk()
+            ->assertSee('<meta name="robots" content="noindex, follow">', false)
+            ->assertSee('<link rel="canonical" href="'.search_url().'">', false);
+
+        $this->get('/robots.txt')
+            ->assertOk()
+            ->assertSee('Disallow: /admin')
+            ->assertSee('Sitemap: '.url('sitemap.xml'));
+
+        $this->get('/shop/page/999/')->assertNotFound();
+        $this->get('/shop/page/1/')->assertRedirect(shop_url());
+        $this->get('/'.rawurlencode($category->slug).'/page/999/')->assertNotFound();
+        $this->get('/'.rawurlencode($category->slug).'/page/1/')->assertRedirect(content_url($category->slug));
+        $this->get('/'.rawurlencode($postCategory->slug).'/page/999/')->assertNotFound();
+        $this->get('/'.rawurlencode($product->slug).'/page/2/')->assertRedirect(content_url($product->slug));
+        $this->get('/'.rawurlencode($post->slug).'/page/2/')->assertRedirect(content_url($post->slug));
+        $this->get('/'.rawurlencode('درباره-ما').'/page/2/')->assertRedirect(content_url('درباره-ما'));
+        $this->get('/'.rawurlencode('برند').'/'.$brand->slug.'/page/1/')->assertRedirect(brand_url($brand->slug));
+
+        $this->get('/'.rawurlencode('برند').'/'.$brand->slug.'/')
+            ->assertOk()
+            ->assertSee('"@type":"BreadcrumbList"', false);
+    }
+
     public function test_logged_in_admin_sees_edit_buttons_on_frontend_pages(): void
     {
         $user = User::factory()->create();

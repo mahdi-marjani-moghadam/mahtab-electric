@@ -21,26 +21,50 @@ class ResolveSlugController extends Controller
         }
 
         if ($page !== null) {
+            if ($page < 1) {
+                abort(404);
+            }
+
             $request->merge(['page' => $page]);
         }
 
         if (Product::query()->published()->where('slug', $slug)->exists()) {
+            if ($page !== null) {
+                return redirect()->to(content_url($slug), 301);
+            }
+
             return response($catalog->product($slug));
         }
 
         if (Category::query()->active()->where('slug', $slug)->exists()) {
+            if ($page === 1) {
+                return redirect()->to(content_url($slug), 301);
+            }
+
             return response($catalog->category($slug));
         }
 
         if (Post::query()->published()->where('slug', $slug)->exists()) {
+            if ($page !== null) {
+                return redirect()->to(content_url($slug), 301);
+            }
+
             return response($catalog->post($slug));
         }
 
         if (PostCategory::query()->where('slug', $slug)->exists()) {
+            if ($page === 1) {
+                return redirect()->to(content_url($slug), 301);
+            }
+
             return response($catalog->postCategory($slug));
         }
 
         if (Page::query()->published()->where('slug', $slug)->exists()) {
+            if ($page !== null) {
+                return redirect()->to(content_url($slug), 301);
+            }
+
             return response($catalog->page($slug));
         }
 

@@ -3,17 +3,38 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', $metaTitle ?? setting('site_name', 'الکترومهتاب'))</title>
-    <meta name="description" content="{{ strip_tags($metaDescription ?? setting('site_description', '')) }}">
-    <link rel="canonical" href="{{ $canonical ?? url()->current() }}">
+    @php
+        $resolvedTitle = $metaTitle ?? (isset($title) && filled($title) ? $title : setting('site_name', 'الکترومهتاب'));
+        $resolvedDescription = strip_tags((string) ($metaDescription ?? setting('site_description', '')));
+        $resolvedCanonical = $canonical ?? url()->current();
+        $resolvedOgType = $ogType ?? 'website';
+        $resolvedOgImage = $ogImage ?? media_url('2025/06/9305fc9e47bd4aa3bc74614ec80aae7d.w_1920h_514r_k.webp');
+    @endphp
+    <title>@yield('title', $resolvedTitle)</title>
+    <meta name="description" content="{{ $resolvedDescription }}">
+    @if (! empty($metaRobots))
+        <meta name="robots" content="{{ $metaRobots }}">
+    @endif
+    <link rel="canonical" href="{{ $resolvedCanonical }}">
     <meta name="legacy-media-url" content="{{ config('app.legacy_media_url') }}">
     <meta property="og:locale" content="fa_IR">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="@yield('title', $metaTitle ?? setting('site_name', 'الکترومهتاب'))">
-    <meta property="og:description" content="{{ strip_tags($metaDescription ?? setting('site_description', '')) }}">
-    <meta property="og:url" content="{{ $canonical ?? url()->current() }}">
+    <meta property="og:site_name" content="{{ setting('site_name', 'الکترومهتاب') }}">
+    <meta property="og:type" content="{{ $resolvedOgType }}">
+    <meta property="og:title" content="@yield('title', $resolvedTitle)">
+    <meta property="og:description" content="{{ $resolvedDescription }}">
+    <meta property="og:url" content="{{ $resolvedCanonical }}">
+    @if (filled($resolvedOgImage))
+        <meta property="og:image" content="{{ $resolvedOgImage }}">
+    @endif
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('title', $resolvedTitle)">
+    <meta name="twitter:description" content="{{ $resolvedDescription }}">
+    @if (filled($resolvedOgImage))
+        <meta name="twitter:image" content="{{ $resolvedOgImage }}">
+    @endif
     <link rel="icon" href="{{ media_url('2025/01/لوگو-الکترومهتاب.webp') }}" type="image/webp">
     <link rel="apple-touch-icon" href="{{ media_url('2025/01/لوگو-الکترومهتاب.webp') }}">
+    @include('partials.seo-schema')
     @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Posts\Tables;
 
+use App\Filament\Resources\Posts\PostResource;
 use App\Models\Post;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -21,6 +22,7 @@ class PostsTable
     {
         return $table
             ->defaultSort('published_at', 'desc')
+            ->recordUrl(fn (Post $record): string => PostResource::getUrl('edit', ['record' => $record]))
             ->columns([
                 ImageColumn::make('image')
                     ->label('کاور')
