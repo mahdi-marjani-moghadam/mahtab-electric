@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use App\Filament\Forms\Components\ImageUpload;
 use App\Filament\Forms\Components\RichTextEditor;
 use App\Filament\Forms\Components\SlugInput;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -49,7 +49,7 @@ class ProductForm
                             ->multiple()
                             ->searchable()
                             ->preload(),
-                        FileUpload::make('image')
+                        ImageUpload::make('image')
                             ->label('تصویر اصلی')
                             ->disk('wp_uploads')
                             ->directory(fn (): string => now()->format('Y/m'))
@@ -57,6 +57,7 @@ class ProductForm
                             ->image()
                             ->imageEditor()
                             ->maxSize(5120)
+                            ->maxImageDimensions(800, 800)
                             ->columnSpanFull(),
                         TextInput::make('image_alt')
                             ->label('متن جایگزین تصویر (alt)'),

@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources\Posts\Schemas;
 
+use App\Filament\Forms\Components\ImageUpload;
 use App\Filament\Forms\Components\RichTextEditor;
 use App\Filament\Forms\Components\SlugInput;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -47,7 +47,7 @@ class PostForm
                             ->label('خلاصه')
                             ->rows(3)
                             ->columnSpanFull(),
-                        FileUpload::make('image')
+                        ImageUpload::make('image')
                             ->label('تصویر کاور')
                             ->disk('wp_uploads')
                             ->directory(fn (): string => now()->format('Y/m'))
@@ -55,6 +55,7 @@ class PostForm
                             ->image()
                             ->imageEditor()
                             ->maxSize(5120)
+                            ->maxImageDimensions(1200, 1200)
                             ->columnSpanFull(),
                         TextInput::make('image_alt')
                             ->label('متن جایگزین تصویر (alt)'),

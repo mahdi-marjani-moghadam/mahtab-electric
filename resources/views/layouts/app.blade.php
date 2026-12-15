@@ -37,7 +37,19 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @include('partials.seo-schema')
     @stack('head')
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if (file_exists(public_path('hot')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @else
+        @foreach ([
+            'resources/fonts/vazir/Farsi-Digits-Without-Latin/Vazir-FD-WOL.woff2',
+            'resources/fonts/vazir/Farsi-Digits-Without-Latin/Vazir-Medium-FD-WOL.woff2',
+            'resources/fonts/vazir/Farsi-Digits-Without-Latin/Vazir-Bold-FD-WOL.woff2',
+        ] as $fontEntry)
+            <link rel="preload" href="{{ vite_asset_url($fontEntry) }}" as="font" type="font/woff2" crossorigin>
+        @endforeach
+        <style>{!! vite_asset('resources/css/app.css') !!}</style>
+        <script type="module">{!! vite_asset('resources/js/app.js') !!}</script>
+    @endif
 </head>
 <body class="flex min-h-screen flex-col bg-[#f0f5fa] font-sans text-slate-800">
     <header class="sticky top-0 z-40 shadow-sm">

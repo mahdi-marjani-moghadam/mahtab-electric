@@ -52,3 +52,31 @@ if (! function_exists('search_url')) {
         return rtrim(route('search'), '/').'/';
     }
 }
+
+if (! function_exists('vite_asset_file')) {
+    function vite_asset_file(string $entry): string
+    {
+        $manifest = json_decode((string) @file_get_contents(public_path('build/manifest.json')), true);
+        $file = is_array($manifest) ? ($manifest[$entry]['file'] ?? null) : null;
+
+        if (! is_string($file)) {
+            throw new RuntimeException("Vite entry [{$entry}] was not found in the manifest.");
+        }
+
+        return $file;
+    }
+}
+
+if (! function_exists('vite_asset')) {
+    function vite_asset(string $entry): string
+    {
+        return (string) file_get_contents(public_path('build/'.vite_asset_file($entry)));
+    }
+}
+
+if (! function_exists('vite_asset_url')) {
+    function vite_asset_url(string $entry): string
+    {
+        return asset('build/'.vite_asset_file($entry));
+    }
+}

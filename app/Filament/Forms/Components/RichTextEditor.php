@@ -4,14 +4,18 @@ namespace App\Filament\Forms\Components;
 
 use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\ReadMoreBlock;
 use App\Filament\Plugins\FullWidthImagePlugin;
+use App\Support\ImageOptimizer;
 use Awcodes\RicherEditor\Plugins\EmbedPlugin;
 use Awcodes\RicherEditor\Plugins\EmojiPlugin;
 use Awcodes\RicherEditor\Plugins\SourceCodePlugin;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\RichEditor\ToolbarButtonGroup;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Rohama\RichEditorEssentials\Filament\Plugins\LinkPlugin;
 use Rohama\RichEditorEssentials\Filament\Plugins\TextDirectionPlugin;
 use Rohama\RichEditorEssentials\Filament\Plugins\VideoPlugin;
+use Throwable;
 
 class RichTextEditor extends RichEditor
 {
@@ -23,6 +27,27 @@ class RichTextEditor extends RichEditor
             ->fileAttachmentsDisk('wp_uploads')
             ->fileAttachmentsDirectory(fn (): string => now()->format('Y/m'))
             ->fileAttachmentsVisibility('public')
+            ->saveUploadedFileAttachmentUsing(function (TemporaryUploadedFile $file): ?string {
+                $disk = 'wp_uploads';
+                $path = $file->store(now()->format('Y/m'), [
+                    'disk' => $disk,
+                    'mimetype' => $file->getMimeType(),
+                ]);
+
+                if (! is_string($path) || $path === '') {
+                    return null;
+                }
+
+                rescue(fn () => Storage::disk($disk)->setVisibility($path, 'public'), report: false);
+
+                try {
+                    ImageOptimizer::optimize(Storage::disk($disk)->path($path), 1200, 1200);
+                } catch (Throwable $exception) {
+                    report($exception);
+                }
+
+                return $path;
+            })
             ->resizableImages()
             ->customBlocks([ReadMoreBlock::class])
             ->plugins([

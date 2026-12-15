@@ -173,4 +173,26 @@ class AdminTest extends TestCase
         Storage::disk('wp_uploads')->assertExists($product->image);
         $this->assertSame('<p>توضیح آزمایشی</p>', $product->body);
     }
+
+    public function test_admin_uploaded_product_image_is_resized(): void
+    {
+        Storage::fake('wp_uploads');
+
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(CreateProduct::class)
+            ->fillForm([
+                'title' => 'محصول با تصویر بزرگ',
+                'slug' => 'محصول-با-تصویر-بزرگ',
+                'body' => '<p>توضیح آزمایشی</p>',
+                'image' => UploadedFile::fake()->image('product.jpg', 1600, 1200),
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $product = Product::query()->where('slug', 'محصول-با-تصویر-بزرگ')->firstOrFail();
+        $info = getimagesize(Storage::disk('wp_uploads')->path($product->image));
+
+        $this->assertSame([800, 600], [$info[0], $info[1]]);
+    }
 }

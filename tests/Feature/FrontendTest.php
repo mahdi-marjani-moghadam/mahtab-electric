@@ -47,7 +47,7 @@ class FrontendTest extends TestCase
         MenuItem::factory()->create(['parent_id' => $menuItem->id, 'title' => 'زیرمنوی تست', 'url' => '/'.$childCategory->slug.'/']);
         Page::factory()->create(['title' => 'درباره ما', 'slug' => 'درباره-ما']);
 
-        $this->get('/')->assertOk()->assertSee('لینک منوی تست')->assertSee('زیرمنوی تست')->assertSee(content_url($category->slug), false)->assertSee(content_url($childCategory->slug), false)->assertSee('گلند کابل')->assertSee('9305fc9e47bd4aa3bc74614ec80aae7d', false)->assertSee('aria-controls="mobile-menu"', false);
+        $this->get('/')->assertOk()->assertSee('لینک منوی تست')->assertSee('زیرمنوی تست')->assertSee(content_url($category->slug), false)->assertSee(content_url($childCategory->slug), false)->assertSee('گلند کابل')->assertSee('9305fc9e47bd4aa3bc74614ec80aae7d', false)->assertSee('aria-controls="mobile-menu"', false)->assertSee('<style>', false)->assertDontSee('rel="stylesheet"', false)->assertSee('as="font"', false)->assertDontSee('type="module" src=', false);
 
         $this->get('/shop/')->assertRedirect('/');
         $this->get('/'.rawurlencode($category->slug).'/')->assertOk()->assertSee('گلند فلزی');
