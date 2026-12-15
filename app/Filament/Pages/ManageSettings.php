@@ -2,9 +2,13 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\Category;
+use App\Models\Page as HomePage;
 use App\Models\Setting;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -37,7 +41,30 @@ class ManageSettings extends Page
 
     public function mount(): void
     {
-        $this->form->fill(Setting::allValues());
+        $values = Setting::allValues();
+
+        $links = json_decode((string) ($values['home_category_links'] ?? ''), true);
+
+        if (! is_array($links)) {
+            $links = Category::navigationRoots()
+                ->filter(fn (Category $category): bool => $category->products_count > 0)
+                ->pluck('slug')
+                ->all();
+        }
+
+        $values['home_category_links'] = array_map(
+            fn (string $slug): array => ['slug' => $slug],
+            $links,
+        );
+
+        if (! filled($values['home_intro_title'] ?? null)) {
+            $homeBody = (string) HomePage::published()->where('slug', 'home')->value('body');
+            $values['home_intro_title'] = preg_match('/<h1[^>]*>(.*?)<\/h1>/isu', $homeBody, $matches)
+                ? trim(strip_tags($matches[1]))
+                : 'خرید لوازم برق صنعتی از الکترومهتاب';
+        }
+
+        $this->form->fill($values);
     }
 
     public function defaultForm(Schema $schema): Schema
@@ -59,6 +86,28 @@ class ManageSettings extends Page
                         TextInput::make('email')->label('ایمیل')->email(),
                         TextInput::make('fax')->label('فکس'),
                         Textarea::make('address')->label('آدرس')->rows(2)->columnSpanFull(),
+                    ]),
+                Section::make('صفحه اصلی')
+                    ->columnSpanFull()
+                    ->schema([
+                        TextInput::make('home_intro_title')
+                            ->label('عنوان معرفی صفحه اصلی')
+                            ->helperText('متنی که در بخش معرفی صفحه اصلی نمایش داده می‌شود.')
+                            ->columnSpanFull(),
+                        Repeater::make('home_category_links')
+                            ->label('لینک‌های بخش دسته‌بندی محصولات')
+                            ->helperText('برای حذف یا اضافه‌کردن هر دسته‌بندی، ردیف آن را حذف یا اضافه کنید. ترتیب کارت‌ها با کشیدن ردیف‌ها تغییر می‌کند.')
+                            ->schema([
+                                Select::make('slug')
+                                    ->label('دسته‌بندی')
+                                    ->options(fn (): array => Category::query()->orderBy('title')->pluck('title', 'slug')->all())
+                                    ->searchable()
+                                    ->required(),
+                            ])
+                            ->reorderable()
+                            ->addActionLabel('افزودن لینک دسته‌بندی')
+                            ->defaultItems(0)
+                            ->columnSpanFull(),
                     ]),
             ]);
     }
@@ -83,6 +132,14 @@ class ManageSettings extends Page
     public function save(): void
     {
         $state = $this->form->getState();
+
+        $links = collect($state['home_category_links'] ?? [])
+            ->pluck('slug')
+            ->filter()
+            ->values()
+            ->all();
+
+        $state['home_category_links'] = json_encode($links, JSON_UNESCAPED_UNICODE);
 
         foreach ($state as $key => $value) {
             Setting::set((string) $key, $value === null ? null : (string) $value);

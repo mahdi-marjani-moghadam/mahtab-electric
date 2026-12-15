@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
@@ -22,6 +23,8 @@ class ImportCommandTest extends TestCase
         $this->assertSame(40, Category::count());
         $this->assertSame(22, Post::count());
         $this->assertSame(3, Page::count());
+        $this->assertSame(11, MenuItem::query()->whereNull('parent_id')->count());
+        $this->assertSame(34, MenuItem::count());
 
         $product = Product::query()->where('wp_id', 555)->firstOrFail();
         $this->assertSame('شیر-آبگرمکن-برقی-فوری', $product->slug);

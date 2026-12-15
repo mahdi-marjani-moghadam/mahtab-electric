@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\PostCategory;
@@ -41,9 +42,11 @@ class FrontendTest extends TestCase
         ]);
 
         Page::factory()->create(['title' => 'خانه', 'slug' => 'home']);
+        $menuItem = MenuItem::factory()->create(['title' => 'لینک منوی تست', 'url' => '/'.$category->slug.'/']);
+        MenuItem::factory()->create(['parent_id' => $menuItem->id, 'title' => 'زیرمنوی تست', 'url' => '/'.$childCategory->slug.'/']);
         Page::factory()->create(['title' => 'درباره ما', 'slug' => 'درباره-ما']);
 
-        $this->get('/')->assertOk()->assertSee('گلند کابل')->assertSee($childCategory->title)->assertSee('9305fc9e47bd4aa3bc74614ec80aae7d', false)->assertSee('aria-controls="mobile-menu"', false);
+        $this->get('/')->assertOk()->assertSee('لینک منوی تست')->assertSee('زیرمنوی تست')->assertSee(content_url($category->slug), false)->assertSee(content_url($childCategory->slug), false)->assertSee('گلند کابل')->assertSee('9305fc9e47bd4aa3bc74614ec80aae7d', false)->assertSee('aria-controls="mobile-menu"', false);
 
         $this->get('/shop/')->assertOk()->assertSee('گلند فلزی');
         $this->get('/'.rawurlencode($category->slug).'/')->assertOk()->assertSee('گلند فلزی');
@@ -86,6 +89,26 @@ class FrontendTest extends TestCase
             ->assertOk()
             ->assertSee('ویرایش دسته‌بندی')
             ->assertSee(route('filament.admin.resources.categories.edit', ['record' => $category]), false);
+    }
+
+    public function test_homepage_category_links_and_intro_title_come_from_settings(): void
+    {
+        $first = Category::factory()->create(['title' => 'دسته اول تست', 'slug' => 'دسته-اول-تست']);
+        $second = Category::factory()->create(['title' => 'دسته دوم تست', 'slug' => 'دسته-دوم-تست']);
+        Page::factory()->create([
+            'title' => 'خانه',
+            'slug' => 'home',
+            'body' => '<h1>عنوان قدیمی</h1><p>متن معرفی</p>',
+        ]);
+
+        Setting::set('home_category_links', json_encode([$second->slug, $first->slug], JSON_UNESCAPED_UNICODE));
+        Setting::set('home_intro_title', 'عنوان قابل ویرایش');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('عنوان قابل ویرایش')
+            ->assertDontSee('عنوان قدیمی')
+            ->assertSeeInOrder(['دسته دوم تست', 'دسته اول تست']);
     }
 
     public function test_urls_without_trailing_slash_redirect_permanently(): void

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\PostCategory;
@@ -49,6 +50,7 @@ class ImportWordPressCommand extends Command
             $categoryMap = $this->importCategories($source);
             $brandMap = $this->importBrands($source);
             $postCategoryMap = $this->importPostCategories($source);
+            MenuItem::seedDefaultItems();
             $this->importProducts($source, $categoryMap, $brandMap);
             $this->importPosts($source, $postCategoryMap);
             $this->importPages($source);
@@ -62,6 +64,7 @@ class ImportWordPressCommand extends Command
             ['Products', Product::count()],
             ['Product images', ProductImage::count()],
             ['Post categories', PostCategory::count()],
+            ['Menu items', MenuItem::count()],
             ['Posts', Post::count()],
             ['Pages', Page::count()],
             ['Redirects', Redirect::count()],

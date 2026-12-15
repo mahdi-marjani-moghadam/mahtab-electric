@@ -68,10 +68,19 @@
     @endif
 
     @if ($homePage?->body)
+        @php
+            $homeBody = $homePage->body;
+            $introTitle = setting('home_intro_title');
+
+            if (filled($introTitle)) {
+                $homeBody = preg_replace('/<h1[^>]*>.*?<\/h1>/isu', '', $homeBody, 1) ?? $homeBody;
+                $homeBody = '<h2>'.e($introTitle).'</h2>'.$homeBody;
+            }
+        @endphp
         <section class="mx-auto max-w-7xl px-4 py-14">
             <div class="rounded-3xl border border-slate-200 bg-white p-6 sm:p-10">
                 <div class="rich-content max-w-none">
-                    {!! \App\Support\RichContent::render(str_replace(['<h1>', '</h1>'], ['<h2>', '</h2>'], $homePage->body)) !!}
+                    {!! \App\Support\RichContent::render(str_replace(['<h1>', '</h1>'], ['<h2>', '</h2>'], $homeBody)) !!}
                 </div>
             </div>
         </section>

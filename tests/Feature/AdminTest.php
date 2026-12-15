@@ -3,9 +3,12 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\ManageSettings;
+use App\Filament\Resources\MenuItems\Pages\CreateMenuItem;
+use App\Filament\Resources\MenuItems\Pages\ListMenuItems;
 use App\Filament\Resources\Products\Pages\CreateProduct;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\PostCategory;
@@ -28,6 +31,7 @@ class AdminTest extends TestCase
         $user = User::factory()->create();
 
         $category = Category::factory()->create();
+        $menuItem = MenuItem::factory()->create();
         $brand = Brand::factory()->create();
         $product = Product::factory()->create(['brand_id' => $brand->id]);
         $product->categories()->attach($category);
@@ -63,12 +67,58 @@ class AdminTest extends TestCase
             '/admin/redirects',
             '/admin/redirects/create',
             "/admin/redirects/{$redirect->id}/edit",
+            '/admin/menu-items',
+            '/admin/menu-items/create',
+            "/admin/menu-items/{$menuItem->id}/edit",
             '/admin/manage-settings',
         ];
 
         foreach ($urls as $url) {
             $this->get($url)->assertOk();
         }
+    }
+
+    public function test_admin_can_create_and_reorder_menu_items(): void
+    {
+        $this->actingAs(User::factory()->create());
+        MenuItem::factory()->create();
+
+        $this->get('/admin/menu-items')
+            ->assertOk()
+            ->assertSee('منوها')
+            ->assertSee('چیدمان با درگ و دراپ');
+
+        Livewire::test(CreateMenuItem::class)
+            ->fillForm([
+                'title' => 'آیتم جدید',
+                'url' => '/آیتم-جدید/',
+                'sort_order' => 1,
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $first = MenuItem::query()->where('title', 'آیتم جدید')->firstOrFail();
+
+        $second = MenuItem::factory()->create(['title' => 'آیتم دوم', 'sort_order' => 2]);
+        $child = MenuItem::factory()->create(['parent_id' => $first->id, 'title' => 'زیرمنوی آزمایشی', 'sort_order' => 1]);
+        $secondChild = MenuItem::factory()->create(['parent_id' => $first->id, 'title' => 'زیرمنوی دوم', 'sort_order' => 2]);
+
+        $this->get('/admin/menu-items')
+            ->assertOk()
+            ->assertSee('آیتم جدید')
+            ->assertSee('آیتم دوم')
+            ->assertSee('زیرمنوی آزمایشی')
+            ->assertSee('زیرمنوی دوم');
+
+        Livewire::test(ListMenuItems::class)
+            ->call('reorderChildren', $first->id, [$secondChild->id, $child->id])
+            ->call('reorderParents', [$second->id, $first->id]);
+
+        $this->assertSame(1, $secondChild->fresh()->sort_order);
+        $this->assertSame(2, $child->fresh()->sort_order);
+        $this->assertSame(1, $second->fresh()->sort_order);
+        $this->assertSame(2, $first->fresh()->sort_order);
     }
 
     public function test_product_create_form_includes_rich_editor_features(): void
@@ -83,15 +133,20 @@ class AdminTest extends TestCase
     public function test_settings_page_saves_values(): void
     {
         $this->actingAs(User::factory()->create());
+        Category::factory()->create(['title' => 'لوله پلی آمید برق', 'slug' => 'لوله-پلی-آمید-برق']);
 
         Livewire::test(ManageSettings::class)
             ->set('data.site_name', 'نام تست')
             ->set('data.phone', '021-00000000')
+            ->set('data.home_intro_title', 'عنوان جدید صفحه اصلی')
+            ->set('data.home_category_links', [['slug' => 'لوله-پلی-آمید-برق']])
             ->call('save')
             ->assertHasNoErrors();
 
         $this->assertSame('نام تست', Setting::get('site_name'));
         $this->assertSame('021-00000000', Setting::get('phone'));
+        $this->assertSame('عنوان جدید صفحه اصلی', Setting::get('home_intro_title'));
+        $this->assertSame('["لوله-پلی-آمید-برق"]', Setting::get('home_category_links'));
     }
 
     public function test_new_product_upload_uses_year_month_wp_uploads_path(): void

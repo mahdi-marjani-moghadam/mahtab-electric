@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\Category;
+use App\Models\MenuItem;
 use App\Models\PostCategory;
 use Filament\Forms\Components\FileUpload;
 use Illuminate\Support\Facades\View;
@@ -39,7 +39,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('layouts.app', function ($view): void {
-            $view->with('navCategories', Category::navigationRoots());
+            $view->with('menuItems', MenuItem::navigation());
             $view->with('navPostCategory', PostCategory::query()->first());
         });
 
