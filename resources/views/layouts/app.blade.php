@@ -32,8 +32,9 @@
     @if (filled($resolvedOgImage))
         <meta name="twitter:image" content="{{ $resolvedOgImage }}">
     @endif
-    <link rel="icon" href="{{ media_url('2025/01/لوگو-الکترومهتاب.webp') }}" type="image/webp">
-    <link rel="apple-touch-icon" href="{{ media_url('2025/01/لوگو-الکترومهتاب.webp') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @include('partials.seo-schema')
     @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
