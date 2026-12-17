@@ -19,11 +19,31 @@ class HandleRedirects
         $path = '/'.ltrim(rawurldecode($request->path()), '/');
         $normalized = rtrim($path, '/') ?: '/';
 
+        if ($request->query('add-to-cart') !== null) {
+            return redirect()->away($this->encodePath($normalized), 301);
+        }
+
         if ($normalized === '/') {
             return $next($request);
         }
 
         if ($normalized === '/shop' || preg_match('#^/shop/page/\d+$#', $normalized)) {
+            return redirect('/', 301);
+        }
+
+        if ($normalized === '/feed') {
+            return redirect('/', 301);
+        }
+
+        if (str_ends_with($normalized, '/feed')) {
+            return redirect()->away($this->encodePath(substr($normalized, 0, -5)), 301);
+        }
+
+        if (preg_match('#^/\d{4}(/\d{2})?(/\d{2})?$#', $normalized)) {
+            return redirect()->away($this->encodePath('/وبلاگ'), 301);
+        }
+
+        if (preg_match('#^/author/[^/]+$#', $normalized)) {
             return redirect('/', 301);
         }
 

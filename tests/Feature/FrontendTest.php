@@ -154,6 +154,35 @@ class FrontendTest extends TestCase
             ->assertSee('"@type":"BreadcrumbList"', false);
     }
 
+    public function test_category_description_is_only_shown_on_first_page(): void
+    {
+        $category = Category::factory()->create([
+            'title' => 'گلند کابل',
+            'slug' => 'گلند-کابل',
+            'description' => '<p>خلاصه معرفی دسته‌بندی</p>',
+            'body' => '<p>متن کامل معرفی دسته‌بندی</p>',
+        ]);
+
+        foreach (range(1, 13) as $index) {
+            $product = Product::factory()->create([
+                'title' => 'محصول '.$index,
+                'slug' => 'محصول-'.$index,
+            ]);
+            $product->categories()->attach($category);
+        }
+
+        $this->get('/'.rawurlencode($category->slug).'/')
+            ->assertOk()
+            ->assertSee('rich-content mt-4 max-w-4xl', false)
+            ->assertSee('متن کامل معرفی دسته‌بندی');
+
+        $this->get('/'.rawurlencode($category->slug).'/page/2/')
+            ->assertOk()
+            ->assertDontSee('rich-content mt-4 max-w-4xl', false)
+            ->assertDontSee('category-description is-collapsed', false)
+            ->assertDontSee('متن کامل معرفی دسته‌بندی');
+    }
+
     public function test_category_breadcrumb_includes_all_ancestors(): void
     {
         $root = Category::factory()->create(['title' => 'محصولات', 'slug' => 'محصولات']);
@@ -283,6 +312,24 @@ class FrontendTest extends TestCase
             ->assertOk()
             ->assertSee('لینک تست فوتر')
             ->assertSee('/لینک-تست/', false);
+    }
+
+    public function test_legacy_wordpress_urls_redirect_permanently(): void
+    {
+        $category = Category::factory()->create(['title' => 'بست کمربندی فلزی', 'slug' => 'بست-کمربندی-فلزی']);
+        $product = Product::factory()->create(['title' => 'کابلشو مسی', 'slug' => 'کابلشو-مسی']);
+        $product->categories()->attach($category);
+
+        $this->get('/2026/09/03/')->assertRedirect('/'.rawurlencode('وبلاگ').'/');
+        $this->get('/2026/09/')->assertRedirect('/'.rawurlencode('وبلاگ').'/');
+        $this->get('/author/mahtab-admin/')->assertRedirect('/');
+        $this->get('/feed/')->assertRedirect('/');
+        $this->get('/'.rawurlencode($category->slug).'/feed/')
+            ->assertRedirect('/'.rawurlencode($category->slug).'/');
+        $this->get('/'.rawurlencode($product->slug).'/?add-to-cart=1277')
+            ->assertRedirect('/'.rawurlencode($product->slug).'/');
+        $this->get('/'.rawurlencode($product->slug).'?add-to-cart=1277')
+            ->assertRedirect('/'.rawurlencode($product->slug).'/');
     }
 
     public function test_urls_without_trailing_slash_redirect_permanently(): void

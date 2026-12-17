@@ -13,7 +13,7 @@
                 <span class="text-slate-700">{{ $category->title }}</span>
             </nav>
             <h1 class="text-2xl font-bold text-slate-900">{{ $category->title }}</h1>
-            @if ($category->description)
+            @if ($category->description && $products->onFirstPage())
                 <div class="rich-content mt-4 max-w-4xl text-sm">{!! \App\Support\RichContent::render($category->description) !!}</div>
             @endif
         </div>
@@ -46,7 +46,7 @@
         </aside>
 
         <div>
-            @if ($category->body)
+            @if ($category->body && $products->onFirstPage())
                 <div class="mb-8 rounded-2xl border border-slate-200 bg-white p-5" data-collapsible>
                     <div class="rich-content category-description is-collapsed text-sm" data-collapsible-body>{!! \App\Support\RichContent::render($category->body) !!}</div>
                     <button type="button" class="mt-3 hidden text-sm font-bold text-brand-700 transition hover:text-brand-900" data-collapsible-toggle aria-expanded="false">نمایش بیشتر</button>
