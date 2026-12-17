@@ -16,4 +16,19 @@ class EditRedirect extends EditRecord
             DeleteAction::make(),
         ];
     }
+
+    protected function getRedirectUrl(): ?string
+    {
+        $listUrl = $this->getResourceUrl();
+        $previousPath = parse_url((string) $this->previousUrl, PHP_URL_PATH);
+        $listPath = parse_url($listUrl, PHP_URL_PATH);
+
+        if (! is_string($previousPath) || ! is_string($listPath) || rtrim($previousPath, '/') !== rtrim($listPath, '/')) {
+            return $listUrl;
+        }
+
+        $query = parse_url((string) $this->previousUrl, PHP_URL_QUERY);
+
+        return filled($query) ? $listUrl.'?'.$query : $listUrl;
+    }
 }

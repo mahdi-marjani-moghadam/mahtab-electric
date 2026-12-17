@@ -6,6 +6,8 @@ use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\MenuItems\Pages\CreateMenuItem;
 use App\Filament\Resources\MenuItems\Pages\ListMenuItems;
 use App\Filament\Resources\Products\Pages\CreateProduct;
+use App\Filament\Resources\Redirects\Pages\EditRedirect;
+use App\Filament\Resources\Redirects\RedirectResource;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\MenuItem;
@@ -172,6 +174,44 @@ class AdminTest extends TestCase
         $this->assertMatchesRegularExpression('#^\d{4}/\d{2}/[A-Z0-9]+\.jpg$#', $product->image);
         Storage::disk('wp_uploads')->assertExists($product->image);
         $this->assertSame('<p>توضیح آزمایشی</p>', $product->body);
+    }
+
+    public function test_editing_redirect_returns_to_previous_list_url_with_query(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $redirect = Redirect::create([
+            'from_path' => '/old-path',
+            'to_path' => '/new-path',
+            'status_code' => 301,
+        ]);
+        $listUrl = RedirectResource::getUrl('index');
+
+        Livewire::withHeaders(['referer' => $listUrl.'?search=old&page=2'])
+            ->test(EditRedirect::class, ['record' => $redirect->getRouteKey()])
+            ->fillForm([
+                'from_path' => '/old-path',
+                'to_path' => '/updated-path',
+                'status_code' => 301,
+                'hits' => 12,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors()
+            ->assertRedirect($listUrl.'?search=old&page=2');
+
+        $this->assertSame('/updated-path', $redirect->fresh()->to_path);
+        $this->assertSame(12, $redirect->fresh()->hits);
+
+        Livewire::withHeaders(['referer' => RedirectResource::getUrl('edit', ['record' => $redirect])])
+            ->test(EditRedirect::class, ['record' => $redirect->getRouteKey()])
+            ->fillForm([
+                'from_path' => '/old-path',
+                'to_path' => '/updated-path-again',
+                'status_code' => 301,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors()
+            ->assertRedirect($listUrl);
     }
 
     public function test_admin_uploaded_product_image_is_resized(): void

@@ -26,6 +26,11 @@ class RedirectForm
                     ->options([301 => '301 دائمی', 302 => '302 موقت'])
                     ->default(301)
                     ->required(),
+                TextInput::make('hits')
+                    ->label('تعداد کلیک')
+                    ->integer()
+                    ->minValue(0)
+                    ->default(0),
             ]);
     }
 }
