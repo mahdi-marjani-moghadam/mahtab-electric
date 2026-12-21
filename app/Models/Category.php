@@ -34,6 +34,15 @@ class Category extends Model
         return $this->hasMany(self::class, 'parent_id')->orderBy('sort_order')->orderBy('title');
     }
 
+    public function activeChildrenRecursive(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('title')
+            ->with('activeChildrenRecursive');
+    }
+
     /**
      * @return array<int, self>
      */
@@ -117,7 +126,7 @@ class Category extends Model
                 fn ($query) => $query->where('parent_id', $rootId),
                 fn ($query) => $query->whereNull('parent_id'),
             )
-            ->with('children')
+            ->with(['children', 'activeChildrenRecursive'])
             ->withCount(['products' => fn ($query) => $query->published()])
             ->get()
             ->sortBy(function (self $category) use ($preferredOrder): string {

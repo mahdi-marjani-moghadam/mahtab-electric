@@ -23,25 +23,7 @@
         <aside class="hidden h-fit rounded-2xl border border-slate-200 bg-white p-4 lg:block">
             <h2 class="mb-4 text-sm font-bold text-slate-900">دسته‌بندی‌ها</h2>
             <ul class="space-y-1 text-sm">
-                @foreach ($categories as $navCategory)
-                    <li class="border-b border-slate-100 pb-1 last:border-b-0">
-                        <a href="{{ content_url($navCategory->slug) }}" class="flex items-center justify-between rounded-lg px-2 py-2 transition {{ $navCategory->id === $category->id ? 'bg-brand-50 font-bold text-brand-700' : 'text-slate-700 hover:bg-brand-50 hover:text-brand-700' }}">
-                            <span>{{ $navCategory->title }}</span>
-                            <span class="text-xs text-slate-400">{{ $navCategory->products_count }}</span>
-                        </a>
-                        @if ($navCategory->children->isNotEmpty())
-                            <ul class="mb-2 mr-3 space-y-0.5 border-r border-slate-100 pr-2 text-xs">
-                                @foreach ($navCategory->children as $child)
-                                    @if ($child->is_active)
-                                        <li>
-                                            <a href="{{ content_url($child->slug) }}" class="block rounded-md px-2 py-1.5 transition {{ $child->id === $category->id ? 'bg-brand-50 font-bold text-brand-700' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700' }}">{{ $child->title }}</a>
-                                        </li>
-                                    @endif
-                                @endforeach
-                            </ul>
-                        @endif
-                    </li>
-                @endforeach
+                @include('partials.category-tree', ['categories' => $categories, 'activeCategoryId' => $category->id, 'depth' => 1])
             </ul>
         </aside>
 

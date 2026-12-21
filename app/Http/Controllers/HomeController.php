@@ -11,6 +11,7 @@ use App\Support\ContentCache;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class HomeController extends Controller
 {
@@ -45,13 +46,6 @@ class HomeController extends Controller
                 $categories = Category::navigationRoots()->filter(fn (Category $category): bool => $category->products_count > 0)->values();
             }
 
-            $products = Product::query()
-                ->published()
-                ->with(['categories', 'brand'])
-                ->latest('published_at')
-                ->limit(8)
-                ->get();
-
             $posts = Post::query()
                 ->published()
                 ->with('category')
@@ -59,15 +53,51 @@ class HomeController extends Controller
                 ->limit(3)
                 ->get();
 
-            return compact('homePage', 'aboutPage', 'categories', 'products', 'posts');
+            return compact('homePage', 'aboutPage', 'categories', 'posts');
         });
 
         return view('home', array_merge($data, [
+            'products' => $this->randomProductsByCategory(),
             'metaTitle' => $data['homePage']?->meta_title ?: setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $data['homePage']?->meta_description ?: setting('site_description'),
             'canonical' => home_url(),
             'editUrl' => $data['homePage'] ? route('filament.admin.resources.pages.edit', ['record' => $data['homePage']]) : null,
             'editLabel' => 'ویرایش صفحه اصلی',
         ]));
+    }
+
+    private function randomProductsByCategory(int $limit = 8): Collection
+    {
+        $groups = ContentCache::remember('home:category_product_ids', function (): array {
+            return Category::navigationRoots()
+                ->mapWithKeys(function (Category $category): array {
+                    $productIds = Product::query()
+                        ->published()
+                        ->whereHas('categories', fn ($query) => $query->whereIn('categories.id', $category->descendantAndSelfIds()))
+                        ->pluck('id')
+                        ->all();
+
+                    return [$category->id => $productIds];
+                })
+                ->filter()
+                ->all();
+        });
+
+        $productIds = collect($groups)
+            ->shuffle()
+            ->take($limit)
+            ->map(fn (array $ids): int => $ids[array_rand($ids)])
+            ->unique()
+            ->values();
+
+        $products = Product::query()
+            ->with(['categories', 'brand'])
+            ->whereIn('id', $productIds)
+            ->get();
+
+        return $productIds
+            ->map(fn (int $id) => $products->firstWhere('id', $id))
+            ->filter()
+            ->values();
     }
 }

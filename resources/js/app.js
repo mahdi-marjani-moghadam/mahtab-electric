@@ -106,14 +106,12 @@ document.querySelectorAll('[data-collapsible]').forEach((container) => {
         return;
     }
 
-    const mobile = window.matchMedia('(max-width: 1023px)');
-
     // Collapsed height matches 4 lines of the rich-content line-height (2) at text-sm (7rem).
     const update = () => {
         const expanded = body.classList.contains('is-expanded');
 
-        body.classList.toggle('is-collapsed', mobile.matches && !expanded);
-        toggle.classList.toggle('hidden', !mobile.matches || body.scrollHeight <= 112);
+        body.classList.toggle('is-collapsed', !expanded);
+        toggle.classList.toggle('hidden', body.scrollHeight <= 112);
         toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
         toggle.textContent = expanded ? 'نمایش کمتر' : 'نمایش بیشتر';
     };
@@ -123,7 +121,6 @@ document.querySelectorAll('[data-collapsible]').forEach((container) => {
         update();
     });
 
-    mobile.addEventListener('change', update);
     update();
 });
 

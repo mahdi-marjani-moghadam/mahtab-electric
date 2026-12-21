@@ -15,25 +15,7 @@
         <aside class="h-fit rounded-2xl border border-slate-200 bg-white p-4">
             <h2 class="mb-4 text-sm font-bold text-slate-900">دسته‌بندی‌ها</h2>
             <ul class="space-y-1 text-sm">
-                @foreach ($categories as $category)
-                    <li class="border-b border-slate-100 pb-1 last:border-b-0">
-                        <a href="{{ content_url($category->slug) }}" class="flex items-center justify-between rounded-lg px-2 py-2 text-slate-700 transition hover:bg-brand-50 hover:text-brand-700">
-                            <span>{{ $category->title }}</span>
-                            <span class="text-xs text-slate-400">{{ $category->products_count }}</span>
-                        </a>
-                        @if ($category->children->isNotEmpty())
-                            <ul class="mb-2 mr-3 space-y-0.5 border-r border-slate-100 pr-2 text-xs">
-                                @foreach ($category->children as $child)
-                                    @if ($child->is_active)
-                                        <li>
-                                            <a href="{{ content_url($child->slug) }}" class="block rounded-md px-2 py-1.5 text-slate-600 transition hover:bg-brand-50 hover:text-brand-700">{{ $child->title }}</a>
-                                        </li>
-                                    @endif
-                                @endforeach
-                            </ul>
-                        @endif
-                    </li>
-                @endforeach
+                @include('partials.category-tree', ['categories' => $categories, 'activeCategoryId' => null, 'depth' => 1])
             </ul>
         </aside>
 
