@@ -12,9 +12,11 @@
     $datePublished = null;
     $dateModified = null;
     $entitySchema = null;
+    $productFaqs = [];
     $pageSchemaType = 'WebPage';
 
     if ($seoPage === 'product' && isset($product)) {
+        $productFaqs = \App\Support\ProductFaq::extract($product->body);
         $breadcrumbs[] = ['name' => 'خانه', 'url' => home_url()];
 
         if ($primaryCategory = $product->primaryCategory()) {
@@ -208,6 +210,21 @@
             'addressCountry' => 'IR',
         ] : null,
     ], fn ($value): bool => $value !== null && $value !== '');
+
+    if ($productFaqs !== []) {
+        $graph[] = [
+            '@type' => 'FAQPage',
+            '@id' => $pageUrl.'#faq',
+            'mainEntity' => array_map(fn (array $faq): array => [
+                '@type' => 'Question',
+                'name' => $faq['question'],
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => $faq['answer'],
+                ],
+            ], $productFaqs),
+        ];
+    }
 
     if ($entitySchema) {
         $graph[] = $entitySchema;

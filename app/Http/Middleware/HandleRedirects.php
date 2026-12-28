@@ -27,6 +27,18 @@ class HandleRedirects
             return $next($request);
         }
 
+        $legacyPaths = [
+            '/جبه-تقسیم-ip-دار' => '/جعبه-تقسیم-ip-دار',
+            '/لوله-خرطومی-شیلدددار' => '/لوله-خرطومی-شیلددار',
+            '/cart' => '/محصولات',
+            '/p-c/محصولات/لوله-فلکسیبل/لوله-فلکسیبل-گالوانیزه' => '/لوله-فلکسیبل-گالوانیزه',
+            '/p-c/لوله-خرطومی/لوله-پلی-آمید/لوله-پلی-آمید-برق' => '/لوله-پلی-آمید-برق',
+        ];
+
+        if (isset($legacyPaths[$normalized])) {
+            return redirect()->away($this->encodePath($legacyPaths[$normalized]), 301);
+        }
+
         if ($normalized === '/shop' || preg_match('#^/shop/page/\d+$#', $normalized)) {
             return redirect('/', 301);
         }

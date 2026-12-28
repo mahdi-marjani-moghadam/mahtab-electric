@@ -48,6 +48,10 @@
                 </div>
                 <div class="mt-8">{{ $products->links('partials.pagination', ['paginationUrl' => $paginationUrl]) }}</div>
             @endif
+
+            @if ($products->onFirstPage())
+                @include('partials.comments', ['comments' => $comments, 'commentableType' => 'category', 'commentableId' => $category->id])
+            @endif
         </div>
     </div>
 @endsection

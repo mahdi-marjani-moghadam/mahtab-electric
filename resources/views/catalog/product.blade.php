@@ -84,6 +84,8 @@
             </section>
         @endif
 
+        @include('partials.comments', ['comments' => $comments, 'commentableType' => 'product', 'commentableId' => $product->id])
+
         @if ($relatedProducts->isNotEmpty())
             <section class="mt-12">
                 <h2 class="mb-5 text-xl font-bold text-slate-900">محصولات مرتبط</h2>

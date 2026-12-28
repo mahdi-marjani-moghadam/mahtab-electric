@@ -84,6 +84,7 @@ class CatalogController extends Controller
             'seoPage' => 'category',
             'category' => $category,
             'products' => $products,
+            'comments' => $category->comments()->approved()->latest()->get(),
             'categories' => $this->navigationCategories(),
             'metaTitle' => $category->meta_title ?: $category->title.' | '.setting('site_name', 'الکترومهتاب'),
             'metaDescription' => $category->meta_description ?: $category->description ?: Str::limit(strip_tags((string) $category->body), 160),
@@ -147,6 +148,7 @@ class CatalogController extends Controller
         return view('catalog.product', [
             'seoPage' => 'product',
             'product' => $product,
+            'comments' => $product->comments()->approved()->latest()->get(),
             'relatedProducts' => $relatedProducts,
             'metaTitle' => $product->meta_title ?: $product->title.' | مهتاب الکتریک',
             'metaDescription' => $product->meta_description ?: $product->excerpt,

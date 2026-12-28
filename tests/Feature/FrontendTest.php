@@ -89,6 +89,7 @@ class FrontendTest extends TestCase
             'title' => 'گلند فلزی',
             'slug' => 'گلند-فلزی',
             'brand_id' => $brand->id,
+            'body' => '<h2>سوالات متداول</h2><details class="faq-item"><summary>سوال تست؟</summary><p>پاسخ تست.</p></details>',
         ]);
         $product->categories()->attach($category);
 
@@ -121,6 +122,10 @@ class FrontendTest extends TestCase
             ->assertDontSee('"@type":"Product"', false)
             ->assertSee('"@type":"ImageObject"', false)
             ->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertSee('"@type":"FAQPage"', false)
+            ->assertSee('"@type":"Question"', false)
+            ->assertSee('"name":"سوال تست؟"', false)
+            ->assertSee('"text":"پاسخ تست."', false)
             ->assertSee('property="og:image"', false);
 
         $this->get('/'.rawurlencode($post->slug).'/')
@@ -330,6 +335,19 @@ class FrontendTest extends TestCase
             ->assertRedirect('/'.rawurlencode($product->slug).'/');
         $this->get('/'.rawurlencode($product->slug).'?add-to-cart=1277')
             ->assertRedirect('/'.rawurlencode($product->slug).'/');
+    }
+
+    public function test_reported_legacy_404_urls_redirect_to_valid_pages(): void
+    {
+        $this->get('/'.rawurlencode('جبه-تقسیم-ip-دار').'/')
+            ->assertRedirect('/'.rawurlencode('جعبه-تقسیم-ip-دار').'/');
+        $this->get('/'.rawurlencode('لوله-خرطومی-شیلدددار').'/')
+            ->assertRedirect('/'.rawurlencode('لوله-خرطومی-شیلددار').'/');
+        $this->get('/cart/')->assertRedirect('/'.rawurlencode('محصولات').'/');
+        $this->get('/'.implode('/', array_map('rawurlencode', ['p-c', 'محصولات', 'لوله-فلکسیبل', 'لوله-فلکسیبل-گالوانیزه'])).'/')
+            ->assertRedirect('/'.rawurlencode('لوله-فلکسیبل-گالوانیزه').'/');
+        $this->get('/'.implode('/', array_map('rawurlencode', ['p-c', 'لوله-خرطومی', 'لوله-پلی-آمید', 'لوله-پلی-آمید-برق'])).'/')
+            ->assertRedirect('/'.rawurlencode('لوله-پلی-آمید-برق').'/');
     }
 
     public function test_urls_without_trailing_slash_redirect_permanently(): void

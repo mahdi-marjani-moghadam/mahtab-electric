@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Comment;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
@@ -60,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
         foreach ([
             Brand::class,
             Category::class,
+            Comment::class,
             MenuItem::class,
             Page::class,
             Post::class,

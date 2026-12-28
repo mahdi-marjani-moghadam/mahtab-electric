@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ResolveSlugController;
 use Illuminate\Support\Facades\Route;
@@ -8,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 Route::get('/page/{page}', fn () => redirect('/', 301))->whereNumber('page')->name('home.page');
 Route::get('/search', [CatalogController::class, 'search'])->name('search');
+Route::post('/comments', [CommentController::class, 'store'])->name('comments.store');
 Route::get('/feed', fn () => redirect('/', 301))->name('feed');
 Route::get('/sitemap.xml', [CatalogController::class, 'sitemapIndex'])->name('sitemap');
 Route::get('/sitemap-main.xml', [CatalogController::class, 'sitemapMain'])->name('sitemap.main');
