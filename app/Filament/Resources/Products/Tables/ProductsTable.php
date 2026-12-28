@@ -33,6 +33,10 @@ class ProductsTable
                     ->label('عنوان')
                     ->searchable()
                     ->limit(60),
+                TextColumn::make('views')
+                    ->label('بازدید')
+                    ->numeric()
+                    ->sortable(),
                 TextColumn::make('brand.title')
                     ->label('برند')
                     ->placeholder('—')

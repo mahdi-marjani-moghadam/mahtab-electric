@@ -23,6 +23,7 @@ class PagesTable
             ->columns([
                 TextColumn::make('title')->label('عنوان')->searchable(),
                 TextColumn::make('slug')->label('نامک')->searchable(),
+                TextColumn::make('views')->label('بازدید')->numeric()->sortable(),
                 IconColumn::make('is_published')->label('انتشار')->boolean(),
                 TextColumn::make('updated_at')->label('آخرین ویرایش')->dateTime('Y/m/d H:i'),
             ])

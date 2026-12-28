@@ -37,6 +37,10 @@ class PostsTable
                     ->label('دسته')
                     ->badge()
                     ->toggleable(),
+                TextColumn::make('views')
+                    ->label('بازدید')
+                    ->numeric()
+                    ->sortable(),
                 IconColumn::make('is_published')
                     ->label('انتشار')
                     ->boolean(),

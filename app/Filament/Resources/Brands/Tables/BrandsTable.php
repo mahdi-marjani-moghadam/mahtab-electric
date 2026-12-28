@@ -18,6 +18,7 @@ class BrandsTable
             ->columns([
                 TextColumn::make('title')->label('نام برند')->searchable(),
                 TextColumn::make('slug')->label('نامک')->searchable(),
+                TextColumn::make('views')->label('بازدید')->numeric()->sortable(),
                 TextColumn::make('products_count')->label('تعداد محصول')->counts('products'),
             ])
             ->recordActions([

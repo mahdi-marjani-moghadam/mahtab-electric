@@ -56,6 +56,8 @@ class HomeController extends Controller
             return compact('homePage', 'aboutPage', 'categories', 'posts');
         });
 
+        $data['homePage']?->recordView();
+
         return view('home', array_merge($data, [
             'products' => $this->randomProductsByCategory(),
             'metaTitle' => $data['homePage']?->meta_title ?: setting('site_name', 'الکترومهتاب'),

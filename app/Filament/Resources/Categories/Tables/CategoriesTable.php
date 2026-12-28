@@ -31,6 +31,10 @@ class CategoriesTable
                     ->label('نامک')
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('views')
+                    ->label('بازدید')
+                    ->numeric()
+                    ->sortable(),
                 TextColumn::make('products_count')
                     ->label('تعداد محصول')
                     ->counts('products'),

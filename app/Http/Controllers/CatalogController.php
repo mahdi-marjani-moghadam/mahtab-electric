@@ -46,6 +46,10 @@ class CatalogController extends Controller
             abort(404);
         }
 
+        if ($products->onFirstPage()) {
+            $brand->recordView();
+        }
+
         return view('catalog.index', [
             'seoPage' => 'brand',
             'brand' => $brand,
@@ -80,6 +84,10 @@ class CatalogController extends Controller
             abort(404);
         }
 
+        if ($products->onFirstPage()) {
+            $category->recordView();
+        }
+
         return view('catalog.category', [
             'seoPage' => 'category',
             'category' => $category,
@@ -104,7 +112,7 @@ class CatalogController extends Controller
             ->where('slug', $productSlug)
             ->firstOrFail());
 
-        $product->increment('views');
+        $product->recordView();
 
         $parentIds = $product->categories->pluck('parent_id')->filter()->unique();
         $specificCategoryIds = $product->categories
@@ -168,7 +176,7 @@ class CatalogController extends Controller
             ->where('slug', $postSlug)
             ->firstOrFail());
 
-        $post->increment('views');
+        $post->recordView();
 
         $relatedPosts = Post::query()
             ->published()
@@ -208,6 +216,10 @@ class CatalogController extends Controller
             abort(404);
         }
 
+        if ($posts->onFirstPage()) {
+            $postCategory->recordView();
+        }
+
         $categories = Category::navigationRoots();
 
         return view('catalog.blog', [
@@ -228,6 +240,8 @@ class CatalogController extends Controller
     {
         $pageSlug = rawurldecode($slug);
         $page = ContentCache::remember('page:'.$pageSlug, fn () => Page::query()->published()->where('slug', $pageSlug)->firstOrFail());
+
+        $page->recordView();
 
         return view('catalog.page', [
             'seoPage' => 'page',

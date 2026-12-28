@@ -20,7 +20,7 @@
                 @if ($post->published_at)
                     <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->format('Y/m/d') }}</time>
                 @endif
-                <span>{{ number_format($post->views + 1) }} بازدید</span>
+                <span>{{ number_format($post->views) }} بازدید</span>
             </div>
             <h1 class="text-2xl font-bold leading-10 text-slate-900 sm:text-3xl">{{ $post->title }}</h1>
             @if ($post->excerpt)

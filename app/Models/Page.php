@@ -2,17 +2,18 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasViews;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Page extends Model
 {
-    use HasFactory;
+    use HasFactory, HasViews;
 
     protected $fillable = [
         'wp_id', 'title', 'slug', 'body', 'image',
-        'meta_title', 'meta_description', 'is_published',
+        'meta_title', 'meta_description', 'is_published', 'views',
     ];
 
     protected function casts(): array

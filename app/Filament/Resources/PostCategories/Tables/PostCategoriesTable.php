@@ -17,6 +17,7 @@ class PostCategoriesTable
             ->columns([
                 TextColumn::make('title')->label('عنوان')->searchable(),
                 TextColumn::make('slug')->label('نامک')->searchable(),
+                TextColumn::make('views')->label('بازدید')->numeric()->sortable(),
                 TextColumn::make('posts_count')->label('تعداد نوشته')->counts('posts'),
             ])
             ->recordActions([
