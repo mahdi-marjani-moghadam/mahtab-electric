@@ -337,6 +337,14 @@ class FrontendTest extends TestCase
             ->assertRedirect('/'.rawurlencode($product->slug).'/');
     }
 
+    public function test_index_php_urls_redirect_to_clean_urls(): void
+    {
+        $this->get('/index.php')->assertRedirect('/');
+        $this->get('/index.php/')->assertRedirect('/');
+        $this->get('/index.php/search/?q='.rawurlencode('گلند'))
+            ->assertRedirect('/search/?q='.rawurlencode('گلند'));
+    }
+
     public function test_reported_legacy_404_urls_redirect_to_valid_pages(): void
     {
         $this->get('/'.rawurlencode('جبه-تقسیم-ip-دار').'/')

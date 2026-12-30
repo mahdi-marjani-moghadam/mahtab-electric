@@ -16,6 +16,15 @@ class HandleRedirects
             return $next($request);
         }
 
+        $uri = $request->getRequestUri();
+        [$rawPath, $query] = array_pad(explode('?', $uri, 2), 2, null);
+
+        if ($rawPath === '/index.php' || str_starts_with($rawPath, '/index.php/')) {
+            $target = substr($rawPath, strlen('/index.php')) ?: '/';
+
+            return redirect()->away($this->encodePath($target).($query !== null ? '?'.$query : ''), 301);
+        }
+
         $path = '/'.ltrim(rawurldecode($request->path()), '/');
         $normalized = rtrim($path, '/') ?: '/';
 
